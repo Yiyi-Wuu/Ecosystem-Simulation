@@ -3,7 +3,7 @@ using System.Collections;
 using ithappy.Animals_FREE;
 
 [RequireComponent(typeof(CreatureMover))]
-public class Chicken : MonoBehaviour
+public class Prey : MonoBehaviour
 {
     // Genes
     [Tooltip("How fast the chicken gets hungry (seconds until starvation)")]
@@ -47,12 +47,12 @@ public class Chicken : MonoBehaviour
         Dead
     }
 
-    private void Awake()
+    void Awake()
     {
         m_Mover = GetComponent<CreatureMover>();
     }
 
-    private void Start()
+    void Start()
     {
         StartWandering();
     }
