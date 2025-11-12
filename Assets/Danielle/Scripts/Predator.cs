@@ -233,7 +233,7 @@ public class Tiger : MonoBehaviour
 
         foreach (var hit in hits)
         {
-            if (hit.GetComponent<Chicken>() != null)
+            if (hit.GetComponent<Prey>() != null)
             {
                 float dist = Vector3.Distance(transform.position, hit.transform.position);
                 if (dist < closestDist)
