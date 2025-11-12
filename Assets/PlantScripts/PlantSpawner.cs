@@ -88,7 +88,9 @@ public class PlantSpawner : MonoBehaviour
                 }else if (i.stage == plant.MaxStage - 1 && i.currTime >= plant.GrowTime*4)
                 {
                     Destroy(i.obj);
-                    plants.Remove(i);
+                    i.stage = 0;
+                    i.currTime = 0f;
+                    i.obj = Instantiate(plant.GetPlantByStage(0), pos, Quaternion.identity, transform);
                 }
             }
         }
