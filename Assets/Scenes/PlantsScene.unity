@@ -303,6 +303,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!1 &583991014
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 583991016}
+  - component: {fileID: 583991015}
+  m_Layer: 0
+  m_Name: TreeSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &583991015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583991014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b848706f57d2145558e2616ce2afa73b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSpawner
+  plant: {fileID: 11400000, guid: 3e2bd6ec56acb4d43badf21d5decb718, type: 2}
+  terrain: {fileID: 1521289333}
+  plantSpawnCount: 1000
+--- !u!4 &583991016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583991014}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 619.505, y: 10.67992, z: 613.127}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &588068822
 GameObject:
   m_ObjectHideFlags: 0
@@ -335,8 +382,6 @@ MonoBehaviour:
   plant: {fileID: 11400000, guid: f6f2cf0fee8604027a3491ef6d1c2047, type: 2}
   terrain: {fileID: 1521289333}
   plantSpawnCount: 10000
-  minSpawnTime: 2
-  maxSpawnTime: 6
 --- !u!4 &588068824
 Transform:
   m_ObjectHideFlags: 0
@@ -704,3 +749,4 @@ SceneRoots:
   - {fileID: 1782074563}
   - {fileID: 588068824}
   - {fileID: 1521289334}
+  - {fileID: 583991016}

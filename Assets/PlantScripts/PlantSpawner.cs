@@ -9,18 +9,15 @@ public class SinglePlant
 }
 public class PlantSpawner : MonoBehaviour
 {
-    [SerializeField] private PlantObject plant;
-    private List<SinglePlant> plants = new List<SinglePlant>();
+    [SerializeField] protected PlantObject plant;
+    protected List<SinglePlant> plants = new List<SinglePlant>();
     public Terrain terrain;
     public int plantSpawnCount = 10000;
 
-    public float minSpawnTime = 2f;
-    public float maxSpawnTime = 6f;
-
-    private int level;
+    protected int level;
     // private float currTime;
-    private GameObject currPlant;
-    void Start()
+    protected GameObject currPlant;
+    protected virtual void Start()
     {
         // StartCoroutine(SpawnLoop());
         SpawnPlants();
@@ -36,7 +33,7 @@ public class PlantSpawner : MonoBehaviour
     //     }
     // }
 
-    void SpawnPlants()
+    protected virtual void SpawnPlants()
     {
         TerrainData td = terrain.terrainData;
         Vector3 tpos = terrain.transform.position;
@@ -53,7 +50,10 @@ public class PlantSpawner : MonoBehaviour
             Vector3 pos = new Vector3(x, y, z);
             float val = Random.value;
             int stage = 0;
-            if (val > 0.4 && val < 0.7)
+            if (val <= 0.4)
+            {
+                stage = 0;
+            }else if (val > 0.4 && val < 0.7)
             {
                 stage = 1;
             }else if (val >=0.7 && val <= 0.9)
@@ -69,7 +69,7 @@ public class PlantSpawner : MonoBehaviour
         }
     }
 
-    void Update()
+    protected virtual void Update()
     {
         float change = Time.deltaTime;
         for (int idx = plants.Count -1; idx>=0;idx--)
