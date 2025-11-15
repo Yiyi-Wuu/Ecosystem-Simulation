@@ -4,16 +4,16 @@ using UnityEngine.AI;
 public class DeerNPC : MonoBehaviour
 {
     [Header("Wandering Settings")]
-    public float wanderRadius = 25f;     // how far from its start point it can roam
-    public float idleTime = 3f;          // seconds to wait before moving again
-    public float walkSpeedMin = 0.6f;    // minimum walking speed
-    public float walkSpeedMax = 1.2f;    // maximum walking speed
+    public float wanderRadius = 25f;
+    public float idleTime = 3f;
+    public float walkSpeedMin = 0.3f;
+    public float walkSpeedMax = 0.8f;
 
     [Header("Flee Settings")]
-    public Transform predator;           // assign predator 
-    public float fleeRadius = 10f;       // how close before deer flees
-    public float runSpeed = 4f;          // fleeing speed
-    public float fleeDuration = 3f;      // how long to run before calming down
+    public Transform predator;
+    public float fleeRadius = 10f;
+    public float runSpeed = 7f;
+    public float fleeDuration = 3f;
 
     private NavMeshAgent agent;
     private Animator anim;
@@ -25,79 +25,121 @@ public class DeerNPC : MonoBehaviour
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
+        agent.acceleration = 2f;
+        agent.angularSpeed = 80f;
+
         anim = GetComponent<Animator>();
         origin = transform.position;
         idleTimer = Random.Range(0, idleTime);
 
-        // start with calm walk
+        // Auto-detect predator using the Tiger tag
+        if (predator == null)
+        {
+            GameObject t = GameObject.FindGameObjectWithTag("Tiger");
+            if (t != null) predator = t.transform;
+        }
+
+        // Start walking slowly
         agent.speed = Random.Range(walkSpeedMin, walkSpeedMax);
     }
 
     void Update()
     {
-        // Update animation speed based on velocity
+        // Driving BlendTree (normalized)
         float speed = agent.velocity.magnitude;
-        anim.SetFloat("Speed", speed);
+        anim.SetFloat("Speed", speed / agent.speed);
 
-        // Flee logic
+        // Sync animation playback to movement speed (fixes sliding)
+        float animFootSpeed = 0.8f;
+        if (isFleeing)
+        {
+            anim.speed = 1f;    // run animation plays at normal pace
+        }
+        else
+        {
+            anim.speed = Mathf.Max(0.1f, speed / animFootSpeed);
+        }
+
+        // -------------------------------------
+        //           FLEEING LOGIC
+        // -------------------------------------
         if (predator != null)
         {
-            float distToPredator = Vector3.Distance(transform.position, predator.position);
+            float dist = Vector3.Distance(transform.position, predator.position);
 
-            // Start fleeing if too close
-            if (!isFleeing && distToPredator < fleeRadius)
+            if (dist < fleeRadius)
             {
                 isFleeing = true;
                 fleeTimer = 0f;
-                agent.speed = runSpeed;  // switch to running speed
 
-                // Run in opposite direction 
+                // Instant reaction settings
+                agent.acceleration = 25f;    // fast acceleration
+                agent.angularSpeed = 600f;   // turn instantly
+                agent.speed = runSpeed;      // max run speed
+
+                anim.SetBool("IsRunning", true);
+
+                // Compute flee direction
                 Vector3 away = (transform.position - predator.position).normalized;
                 Vector3 fleeTarget = transform.position + away * wanderRadius;
+
                 NavMeshHit hit;
                 if (NavMesh.SamplePosition(fleeTarget, out hit, wanderRadius, NavMesh.AllAreas))
                 {
                     agent.SetDestination(hit.position);
+
+                    // FORCE immediate movement to match run animation
+                    agent.velocity = away * runSpeed;
                 }
             }
         }
 
-        // flee movement
+
         if (isFleeing)
         {
             fleeTimer += Time.deltaTime;
 
-            // Calm down after flee
-            if (fleeTimer >= fleeDuration)
+            float dist = predator != null ? Vector3.Distance(transform.position, predator.position) : 999f;
+
+            // Calm down ONLY when safe
+            if (dist > fleeRadius * 1.5f && fleeTimer >= fleeDuration)
             {
                 isFleeing = false;
+
+                // Reset movement speeds back to walking
                 agent.speed = Random.Range(walkSpeedMin, walkSpeedMax);
+                agent.acceleration = 2f;
+                agent.angularSpeed = 80f;
+
+                // Stop run animation
+                anim.SetBool("IsRunning", false);
             }
-            return; 
+
+            return;
         }
 
-        // wandering logic
+        // -------------------------------------
+        //        WANDERING LOGIC
+        // -------------------------------------
         if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
         {
             idleTimer += Time.deltaTime;
 
             if (idleTimer >= idleTime)
             {
-                // 30% chance to move, 70% chance to keep idling
-                if (Random.value < 0.3f)
+                if (Random.value < 0.8f)
                 {
                     Vector3 newPos = RandomNavSphere(origin, wanderRadius, -1);
                     agent.SetDestination(newPos);
                 }
 
-                // Reset timers and randomize idle duration
                 idleTimer = 0f;
-                idleTime = Random.Range(2f, 6f);
+                idleTime = Random.Range(0.5f, 2f);
             }
         }
     }
 
-    // Picks a random valid position within radius
+    // Picks a random valid point within radius
     public static Vector3 RandomNavSphere(Vector3 origin, float dist, int layermask)
     {
         Vector3 randomDirection = Random.insideUnitSphere * dist + origin;
