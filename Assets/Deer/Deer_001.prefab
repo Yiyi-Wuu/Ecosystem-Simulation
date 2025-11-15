@@ -1030,6 +1030,7 @@ GameObject:
   - component: {fileID: -7252449191761439539}
   - component: {fileID: -6624553295600200681}
   - component: {fileID: 1977487261504202102}
+  - component: {fileID: 4305496802779737303}
   m_Layer: 0
   m_Name: Deer_001
   m_TagString: Prey
@@ -1118,6 +1119,9 @@ MonoBehaviour:
   fleeRadius: 10
   runSpeed: 4
   fleeDuration: 3
+  panicScatterDuration: 0.5
+  herdUpdateInterval: 0.3
+  regroupInterval: 0.5
 --- !u!143 &1977487261504202102
 CharacterController:
   m_ObjectHideFlags: 0
@@ -1143,6 +1147,25 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4305496802779737303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7402009758359158996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56bcd39eaad34b5cae41f84f05db42a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeerHerdMember
+  nearbyHerdMembers: []
+  neighborRadius: 18
+  separationDistance: 5
+  alignmentWeight: 0.5
+  cohesionWeight: 0.7
+  separationWeight: 1.2
+  predator: {fileID: 0}
 --- !u!1 &7500468941402322376
 GameObject:
   m_ObjectHideFlags: 0
