@@ -1029,6 +1029,7 @@ GameObject:
   - component: {fileID: 7922649801668778610}
   - component: {fileID: -7252449191761439539}
   - component: {fileID: -6624553295600200681}
+  - component: {fileID: 1977487261504202102}
   m_Layer: 0
   m_Name: Deer_001
   m_TagString: Prey
@@ -1117,6 +1118,31 @@ MonoBehaviour:
   fleeRadius: 10
   runSpeed: 4
   fleeDuration: 3
+--- !u!143 &1977487261504202102
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7402009758359158996}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7500468941402322376
 GameObject:
   m_ObjectHideFlags: 0

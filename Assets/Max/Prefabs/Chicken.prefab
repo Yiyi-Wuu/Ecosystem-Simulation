@@ -1161,7 +1161,7 @@ GameObject:
   - component: {fileID: 8596314746929530496}
   m_Layer: 0
   m_Name: Chicken
-  m_TagString: Untagged
+  m_TagString: Prey
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1266,8 +1266,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ad9096e9aba74f50afdaa5ed0450faa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Chicken
+  metabolismRate: 120
+  wanderDirectionChangeTime: 4
+  foodDetectionRadius: 15
+  eatingDistance: 1.5
+  mateDetectionRadius: 20
+  matingDistance: 2
+  matingDuration: 3
+  mateCooldown: 30
+  matingHungerThreshold: 0.3
+  preyPrefab: {fileID: 0}
   hunger: 0
-  thirst: 0
+  currentState: 0
+  targetFood: {fileID: 0}
+  targetMate: {fileID: 0}
+  currentMoveDirection: {x: 0, y: 0, z: 0}
+  timeUntilNewDirection: 0
+  seekingMateTimer: 0
+  gender: 0
 --- !u!1 &8122850409471221505
 GameObject:
   m_ObjectHideFlags: 0
