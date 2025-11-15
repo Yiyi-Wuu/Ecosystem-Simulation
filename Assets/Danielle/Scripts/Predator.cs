@@ -14,7 +14,7 @@ public class Tiger : MonoBehaviour
 
     [Tooltip("How often the tiger picks a new random wander direction")]
     [Range(2f, 10f)] 
-    [SerializeField] public float wanderDirectionChangeTime = 10f;
+    [SerializeField] public float wanderDirectionChangeTime = 20f;
 
     [SerializeField] private State currentState = State.Wandering;
     [SerializeField] private Transform targetPrey;
@@ -57,10 +57,7 @@ public class Tiger : MonoBehaviour
             case State.Attacking: HandleAttacking(); break;
         }
 
-        if (!isIdle)
-        {
-            m_Mover.SetInput(moveAxis, lookTarget, isRunning, false);
-        }
+        m_Mover.SetInput(moveAxis, lookTarget, isRunning, false);
     }
 
     private void HandleWandering()
@@ -233,7 +230,7 @@ public class Tiger : MonoBehaviour
 
         foreach (var hit in hits)
         {
-            if (hit.GetComponent<Prey>() != null)
+            if (hit.CompareTag("Prey"))
             {
                 float dist = Vector3.Distance(transform.position, hit.transform.position);
                 if (dist < closestDist)

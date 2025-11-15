@@ -12,7 +12,7 @@ public class DeerNPC : MonoBehaviour
     [Header("Flee Settings")]
     public Transform predator;
     public float fleeRadius = 10f;
-    public float runSpeed = 7f;
+    public float runSpeed = 5f;
     public float fleeDuration = 3f;
 
     private NavMeshAgent agent;
@@ -76,8 +76,6 @@ public class DeerNPC : MonoBehaviour
                 agent.acceleration = 25f;    // fast acceleration
                 agent.angularSpeed = 600f;   // turn instantly
                 agent.speed = runSpeed;      // max run speed
-
-                anim.SetBool("IsRunning", true);
 
                 // Compute flee direction
                 Vector3 away = (transform.position - predator.position).normalized;
