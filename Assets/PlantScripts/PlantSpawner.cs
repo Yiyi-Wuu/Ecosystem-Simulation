@@ -6,6 +6,7 @@ public class SinglePlant
     public GameObject obj;
     public int stage;
     public float currTime;
+    public float? totalTime; 
 }
 public class PlantSpawner : MonoBehaviour
 {
@@ -65,6 +66,15 @@ public class PlantSpawner : MonoBehaviour
                 stage = 3;
             }
             GameObject obj = Instantiate(plant.GetPlantByStage(stage), pos, Quaternion.identity, transform);
+            if (stage == 3)
+            {
+                Vector3 scale = plant.GetPlantByStage(3).transform.localScale;
+                float grow = Random.Range(1.0f, 2.0f);
+                float growX = Random.Range(0.5f, 1.0f);
+                scale.y+=grow;
+                scale.x+=growX;
+                obj.transform.localScale = scale;
+            }
             plants.Add(new SinglePlant { obj = obj, stage = stage, currTime = 0f });
         }
     }
@@ -79,7 +89,20 @@ public class PlantSpawner : MonoBehaviour
             if (i.currTime >= plant.GrowTime && i.stage < plant.MaxStage)
             {
                 Vector3 pos = i.obj.transform.position;
-                if (i.stage < plant.MaxStage - 1)
+                if (i.stage == plant.MaxStage - 2)
+                {
+                    i.stage++;
+                    Vector3 scale = plant.GetPlantByStage(i.stage).transform.localScale;
+                    float grow = Random.Range(1.0f, 2.0f);
+                    float growX = Random.Range(0.5f, 1.0f);
+                    scale.y+=grow;
+                    scale.x+=growX;
+                    Destroy(i.obj);
+                    i.obj = Instantiate(plant.GetPlantByStage(i.stage), pos, Quaternion.identity, transform);
+                    i.obj.transform.localScale = scale;
+                    i.currTime = 0f;
+                    
+                } else if (i.stage < plant.MaxStage - 1)
                 {
                     i.stage++;
                     Destroy(i.obj);
@@ -90,7 +113,12 @@ public class PlantSpawner : MonoBehaviour
                     Destroy(i.obj);
                     i.stage = 0;
                     i.currTime = 0f;
-                    i.obj = Instantiate(plant.GetPlantByStage(0), pos, Quaternion.identity, transform);
+                    float offsetX = Random.Range(1f, 3f); 
+                    float offsetZ = Random.Range(1f, 3f);
+                    offsetX *= Random.value > 0.5f ? 1f : -1f;
+                    offsetZ *= Random.value > 0.5f ? 1f : -1f;
+                    Vector3 newPos = pos + new Vector3(offsetX, 0f, offsetZ);
+                    i.obj = Instantiate(plant.GetPlantByStage(0), newPos, Quaternion.identity, transform);
                 }
             }
         }
