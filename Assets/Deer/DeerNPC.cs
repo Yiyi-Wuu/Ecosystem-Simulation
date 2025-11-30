@@ -65,10 +65,8 @@ public class DeerNPC : MonoBehaviour
             herdUpdateTimer = 0f;
         }
 
-        float normalizedSpeed = agent.velocity.magnitude / agent.speed;
-
-        // Feed normalized speed into BlendTree (0=idle, 1=full walk/run)
-        anim.SetFloat("Speed", normalizedSpeed);
+        float rawSpeed = agent.velocity.magnitude;
+        anim.SetFloat("Speed", rawSpeed);
 
         // Always keep animation playback at normal rate
         anim.speed = 1f;

@@ -5,15 +5,15 @@ using ithappy.Animals_FREE;
 public class Tiger : MonoBehaviour
 {
     [Tooltip("How far the tiger can detect prey")]
-    [Range(5f, 50f)] 
+    [Range(5f, 50f)]
     public float detectionRadius = 20f;
 
     [Tooltip("How close the tiger needs to be to attack")]
-    [Range(0.5f, 5f)] 
+    [Range(0.5f, 5f)]
     public float attackRange = 2f;
 
     [Tooltip("How often the tiger picks a new random wander direction")]
-    [Range(2f, 10f)] 
+    [Range(2f, 10f)]
     [SerializeField] public float wanderDirectionChangeTime = 20f;
 
     [SerializeField] private State currentState = State.Wandering;
@@ -82,7 +82,7 @@ public class Tiger : MonoBehaviour
             StartHunting(prey);
             return;
         }
-        
+
         Vector3 rayOrigin = transform.position + Vector3.up * 0.5f;
 
         if (Physics.Raycast(rayOrigin, currentMoveDirection, out RaycastHit hit, 2f))
@@ -208,7 +208,7 @@ public class Tiger : MonoBehaviour
 
     private void ChooseNewWanderDirection()
     {
-    
+
         if (Random.value < 0.25f)
         {
             isIdle = true;
@@ -230,7 +230,7 @@ public class Tiger : MonoBehaviour
 
         foreach (var hit in hits)
         {
-            if (hit.CompareTag("Prey"))
+            if (hit.CompareTag("Prey") || hit.CompareTag("Deer"))
             {
                 float dist = Vector3.Distance(transform.position, hit.transform.position);
                 if (dist < closestDist)
