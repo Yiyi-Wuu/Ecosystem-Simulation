@@ -29,6 +29,7 @@ public class HerdManager : MonoBehaviour
     }
     public void LateUpdate()
     {
+        Debug.Log("HERD COUNT = " + deer.Count);
         foreach (var d in deer)
             d.UpdateNearby(deer);
     }

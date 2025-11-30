@@ -4,7 +4,7 @@ using System.Collections;
 public class AnimalMating : MonoBehaviour
 {
     [Header("Species Tag (must match other deer)")]
-    public string speciesTag = "Deer";
+    //public string speciesTag = "Deer";
 
     [Header("Mating Settings")]
     public float matingRange = 2f;
@@ -56,7 +56,7 @@ public class AnimalMating : MonoBehaviour
             if (other == this) continue;
 
             // Check species
-            if (!other.CompareTag(speciesTag)) continue;
+            if (!other.CompareTag(tag)) continue;
 
             // Other must be adult
             if (!other.growing.isAdult) continue;

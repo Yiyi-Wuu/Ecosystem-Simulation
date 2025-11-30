@@ -1316,7 +1316,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeerHerdMember
   nearbyHerdMembers: []
-  neighborRadius: 18
+  neighborRadius: 17
   separationDistance: 5
   alignmentWeight: 0.5
   cohesionWeight: 0.7
@@ -1348,7 +1348,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimalGrowing
   isAdult: 1
-  growthDuration: 20
+  growthDuration: 10
   babyScaleMultiplier: 0.4
 --- !u!114 &-1618761890372880829
 MonoBehaviour:
@@ -1363,8 +1363,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimalMating
   speciesTag: Deer
-  matingRange: 2.5
-  matingCooldown: 8
+  matingRange: 4
+  matingCooldown: 3
   babyPrefab: {fileID: 7402009758359158996}
 --- !u!114 &7211994635249970437
 MonoBehaviour:
@@ -1397,7 +1397,7 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
   m_Radius: 0.5
   m_Height: 1
