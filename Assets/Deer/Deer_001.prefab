@@ -65,11 +65,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 3
   m_PreserveAspect: 0
   m_FillCenter: 1
-  m_FillMethod: 4
+  m_FillMethod: 0
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
@@ -1180,12 +1180,13 @@ GameObject:
   - component: {fileID: -7252449191761439539}
   - component: {fileID: -6624553295600200681}
   - component: {fileID: 1977487261504202102}
-  - component: {fileID: 4305496802779737303}
   - component: {fileID: 3995315712572799161}
   - component: {fileID: -8989590694882850211}
   - component: {fileID: -1618761890372880829}
   - component: {fileID: 7211994635249970437}
   - component: {fileID: 7194247056441839457}
+  - component: {fileID: -3410960677680001687}
+  - component: {fileID: 1315265331152871627}
   m_Layer: 0
   m_Name: Deer_001
   m_TagString: Deer
@@ -1268,16 +1269,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeerNPC
   wanderRadius: 25
-  idleTime: 3
-  walkSpeedMin: 0.6
-  walkSpeedMax: 1.2
+  walkSpeed: 0.8
+  idleTimeMin: 0.5
+  idleTimeMax: 2.5
+  predatorTag: Tiger
+  autoFindPredator: 1
   predator: {fileID: 0}
+  detectRadius: 100
   fleeRadius: 10
   runSpeed: 4
-  fleeDuration: 3
-  panicScatterDuration: 0.5
-  herdUpdateInterval: 0.3
-  regroupInterval: 0.5
+  fleeTurnSpeed: 200
+  calmDelay: 4
+  herdSteerWeight: 0.35
 --- !u!143 &1977487261504202102
 CharacterController:
   m_ObjectHideFlags: 0
@@ -1303,25 +1306,6 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &4305496802779737303
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7402009758359158996}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56bcd39eaad34b5cae41f84f05db42a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DeerHerdMember
-  nearbyHerdMembers: []
-  neighborRadius: 17
-  separationDistance: 5
-  alignmentWeight: 0.5
-  cohesionWeight: 0.7
-  separationWeight: 1.2
-  predator: {fileID: 0}
 --- !u!114 &3995315712572799161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1362,7 +1346,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebfd5bf66105248d4bfaac1ad1de7910, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimalMating
-  speciesTag: Deer
   matingRange: 4
   matingCooldown: 3
   babyPrefab: {fileID: 7402009758359158996}
@@ -1380,6 +1363,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HealthComponent
   maxHealth: 100
   currentHealth: 0
+  healthDrainPerSecond: 1
+  hungryThreshold: 50
+  isHungry: 0
 --- !u!136 &7194247056441839457
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1403,6 +1389,51 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 2, z: 0}
+--- !u!114 &-3410960677680001687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7402009758359158996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56bcd39eaad34b5cae41f84f05db42a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeerHerdMember
+  herdID: -1
+  speciesTag: Deer
+  myManager: {fileID: 0}
+  neighborRadius: 18
+  separationDistance: 5
+  disableHerding: 0
+  alignmentWeight: 0.5
+  cohesionWeight: 0.73
+  separationWeight: 1.81
+  keepForwardWeight: 0.43
+  herdFollowWeight: 0.13
+  nearbyMembers: []
+--- !u!114 &1315265331152871627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7402009758359158996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 308d3b4c88114400ca94c3f6baaed5be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  health: {fileID: 7211994635249970437}
+  agent: {fileID: -7252449191761439539}
+  herdMember: {fileID: -3410960677680001687}
+  deerNPC: {fileID: -6624553295600200681}
+  foodTag: Food
+  seekRadius: 29.8
+  eatDistance: 5
+  healthGainOnEat: 50
+  hungerThreshold: 50
 --- !u!1 &7500468941402322376
 GameObject:
   m_ObjectHideFlags: 0
@@ -1713,5 +1744,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a21c0a171d1ca4e4fb9fc7de70e02c59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  health: {fileID: 0}
-  fill: {fileID: 0}
+  health: {fileID: 7211994635249970437}
+  fill: {fileID: 3991012642445265743}

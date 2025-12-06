@@ -25,6 +25,9 @@ public class AnimalMating : MonoBehaviour
 
     void Update()
     {
+        var deer = GetComponent<DeerNPC>();
+        if (deer != null && deer.isFleeing)
+            return;
         matingTimer += Time.deltaTime;
 
         // Babies and males do NOT initiate mating
@@ -67,6 +70,13 @@ public class AnimalMating : MonoBehaviour
             // Distance
             float dist = Vector3.Distance(transform.position, other.transform.position);
             Debug.Log($"{name} sees {other.name} at distance {dist:F2}");
+            // If either deer is fleeing skip mating
+            var otherDeer = other.GetComponent<DeerNPC>();
+            if (otherDeer != null && otherDeer.isFleeing)
+                continue;
+            var deer = GetComponent<DeerNPC>();
+            if (deer != null && deer.isFleeing)
+                return;
 
             if (dist <= matingRange)
             {
@@ -95,6 +105,13 @@ public class AnimalMating : MonoBehaviour
         // Mom is THIS deer (because only females call MateRoutine)
         Vector3 spawnPos = transform.position + new Vector3(1f, 0, 1f);
         GameObject baby = Instantiate(babyPrefab, spawnPos, Quaternion.identity);
+        var babyGender = baby.GetComponent<AnimalGender>();
+        if (babyGender != null)
+        {
+            babyGender.gender = (Random.value < 0.5f) ? Gender.Male : Gender.Female;
+        }
+
+      
 
         // Setup baby growing
         var grow = baby.GetComponent<AnimalGrowing>();

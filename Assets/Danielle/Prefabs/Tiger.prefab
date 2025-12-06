@@ -902,6 +902,10 @@ GameObject:
   - component: {fileID: 4983090798615592361}
   - component: {fileID: 6565182364840904497}
   - component: {fileID: 5236715846583661400}
+  - component: {fileID: -5204033964604968437}
+  - component: {fileID: -1466906862868452276}
+  - component: {fileID: -2734439435717010431}
+  - component: {fileID: 954052896360113267}
   m_Layer: 0
   m_Name: Tiger
   m_TagString: Tiger
@@ -1017,6 +1021,73 @@ MonoBehaviour:
   currentMoveDirection: {x: 0, y: 0, z: 0}
   timeUntilNewDirection: 0
   idleTimer: 0
+--- !u!114 &-5204033964604968437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6539343355447283567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56bcd39eaad34b5cae41f84f05db42a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HerdMember
+  herdID: -1
+  speciesTag: 
+  myManager: {fileID: 0}
+  neighborRadius: 10
+  separationDistance: 8
+  disableHerding: 0
+  alignmentWeight: 0.5
+  cohesionWeight: 0.33
+  separationWeight: 1.42
+  keepForwardWeight: 0.23
+  herdFollowWeight: 0.22
+  nearbyMembers: []
+--- !u!114 &-1466906862868452276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6539343355447283567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89e1b9e592d3847f89fc38853526f8b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimalGender
+  gender: 0
+--- !u!114 &-2734439435717010431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6539343355447283567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e99a6bd5c41c74d729d34be1f9beb6d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimalGrowing
+  isAdult: 1
+  growthDuration: 30
+  babyScaleMultiplier: 0.4
+--- !u!114 &954052896360113267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6539343355447283567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebfd5bf66105248d4bfaac1ad1de7910, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimalMating
+  matingRange: 10
+  matingCooldown: 5
+  babyPrefab: {fileID: 6539343355447283567}
 --- !u!1 &6792257189776728705
 GameObject:
   m_ObjectHideFlags: 0
