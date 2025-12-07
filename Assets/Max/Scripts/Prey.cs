@@ -22,6 +22,10 @@ public class Prey : MonoBehaviour
     [Range(0.5f, 3f)]
     public float eatingDistance = 1.5f;
 
+    [Tooltip("How much hunger this prey reduces")]
+    [Range(0.1f, 1f)]
+    public float nutritionValue = 0.2f;
+
     [Header("Mating")]
     [Tooltip("How far the chicken can detect potential mates")]
     [Range(5f, 30f)]
