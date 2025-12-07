@@ -903,8 +903,6 @@ GameObject:
   - component: {fileID: 6565182364840904497}
   - component: {fileID: 5236715846583661400}
   - component: {fileID: -5204033964604968437}
-  - component: {fileID: -2734439435717010431}
-  - component: {fileID: 954052896360113267}
   m_Layer: 0
   m_Name: Tiger
   m_TagString: Tiger
@@ -1025,7 +1023,7 @@ MonoBehaviour:
   matingDistance: 4
   matingDuration: 3
   mateCooldown: 30
-  tigerPrefab: {fileID: 0}
+  tigerPrefab: {fileID: 6539343355447283567}
   currentState: 0
   targetPrey: {fileID: 0}
   targetMate: {fileID: 0}
@@ -1060,36 +1058,6 @@ MonoBehaviour:
   keepForwardWeight: 0.23
   herdFollowWeight: 0.22
   nearbyMembers: []
---- !u!114 &-2734439435717010431
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6539343355447283567}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e99a6bd5c41c74d729d34be1f9beb6d6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AnimalGrowing
-  isAdult: 1
-  growthDuration: 30
-  babyScaleMultiplier: 0.4
---- !u!114 &954052896360113267
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6539343355447283567}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ebfd5bf66105248d4bfaac1ad1de7910, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AnimalMating
-  matingRange: 10
-  matingCooldown: 5
-  babyPrefab: {fileID: 6539343355447283567}
 --- !u!1 &6792257189776728705
 GameObject:
   m_ObjectHideFlags: 0

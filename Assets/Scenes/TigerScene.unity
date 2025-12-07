@@ -335,7 +335,7 @@ PrefabInstance:
       objectReference: {fileID: 1776961207}
     - target: {fileID: 8880962215257363083, guid: 9c42d04dde44f43a29cd9586522412dd, type: 3}
       propertyPath: plantSpawnCount
-      value: 5000
+      value: 2500
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1614,10 +1614,6 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5236715846583661400, guid: 60c7b9399b9cb4b9e9db2ef8319d427b, type: 3}
-      propertyPath: tigerPrefab
-      value: 
-      objectReference: {fileID: 6539343355447283567, guid: 60c7b9399b9cb4b9e9db2ef8319d427b, type: 3}
     - target: {fileID: 6539343355447283567, guid: 60c7b9399b9cb4b9e9db2ef8319d427b, type: 3}
       propertyPath: m_Name
       value: Tiger
@@ -1662,10 +1658,7 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 954052896360113267, guid: 60c7b9399b9cb4b9e9db2ef8319d427b, type: 3}
-    - {fileID: -1466906862868452276, guid: 60c7b9399b9cb4b9e9db2ef8319d427b, type: 3}
-    - {fileID: -2734439435717010431, guid: 60c7b9399b9cb4b9e9db2ef8319d427b, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
