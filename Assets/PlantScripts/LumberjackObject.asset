@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1cd7b828643b41f591cf30ab70a814a, type: 3}
+  m_Name: LumberjackObject
+  m_EditorClassIdentifier: Assembly-CSharp::LumberjackObject
+  lumberjackName: 
+  walkPrefab: {fileID: 100104, guid: 9c39760ff510e4c819fef499831824ac, type: 3}
+  idlePrefab: {fileID: 100104, guid: 6813ff98e0786461497d2465e9bf601d, type: 3}
+  lumberPrefab: {fileID: 100104, guid: b25d996f0a05c4b8db6e0d07a4e90aa1, type: 3}

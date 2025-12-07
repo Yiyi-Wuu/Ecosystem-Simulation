@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class TreeSpawner:PlantSpawner
 {
     private List<SinglePlant> germinatedPlants = new List<SinglePlant>();
+    public List<SinglePlant> deadList = new List<SinglePlant>();
     protected override void SpawnPlants()
     {
         TerrainData td = terrain.terrainData;
@@ -38,7 +39,7 @@ public class TreeSpawner:PlantSpawner
                 stage = 1;
             }
             GameObject obj = Instantiate(plant.GetPlantByStage(stage), pos, Quaternion.identity, transform);
-            plants.Add(new SinglePlant { obj = obj, stage = stage, currTime = 0f, totalTime = 0f });
+            plants.Add(new SinglePlant { obj = obj, stage = stage, currTime = 0f, totalTime = 0f ,reserved=false,maxStage=plant.MaxStage});
             float randomHeight = Random.Range(0f,0.5f);
             float height = 0.5f+(stage+1)*randomHeight; 
             Vector3 scale = obj.transform.localScale;
@@ -57,7 +58,7 @@ public class TreeSpawner:PlantSpawner
             if (i.currTime >= plant.GrowTime && i.stage < plant.MaxStage)
             {
                 Vector3 pos = i.obj.transform.position;
-                if (i.stage < plant.MaxStage - 2)
+                if (i.stage < plant.MaxStage - 3)
                 {
                     i.stage++;
                     Vector3 scale = i.obj.transform.localScale;
@@ -67,7 +68,7 @@ public class TreeSpawner:PlantSpawner
                     i.obj = Instantiate(plant.GetPlantByStage(i.stage), pos, Quaternion.identity, transform);
                     i.obj.transform.localScale = scale;
                     i.currTime = 0f;
-                }else if (i.stage == plant.MaxStage - 2 && i.currTime >= plant.GrowTime*2)
+                }else if (i.stage == plant.MaxStage - 3 && i.currTime >= plant.GrowTime*2)
                 {
                     i.totalTime+=i.currTime;
                     float val = Random.value;
@@ -91,7 +92,7 @@ public class TreeSpawner:PlantSpawner
                             offsetZ *= Random.value > 0.5f ? 1f : -1f;
                             Vector3 newPos = pos + new Vector3(offsetX, 0f, offsetZ);
                             GameObject obj = Instantiate(plant.GetPlantByStage(0), newPos, Quaternion.identity, transform);
-                            germinatedPlants.Add(new SinglePlant { obj = obj, stage = 0, currTime = 0f ,totalTime = 0f});
+                            germinatedPlants.Add(new SinglePlant { obj = obj, stage = 0, currTime = 0f ,totalTime = 0f,maxStage=plant.MaxStage});
                             float height = 0.5f; 
                             scale.y = height;
                             obj.transform.localScale = scale;
@@ -103,12 +104,20 @@ public class TreeSpawner:PlantSpawner
                         i.stage++;
                         i.obj = Instantiate(plant.GetPlantByStage(i.stage), pos, Quaternion.identity, transform);
                         i.currTime = 0f;
+                        deadList.Add(i);
                     }
-                }else if (i.stage == plant.MaxStage - 1 && i.currTime >= plant.GrowTime * 2)
+                }else if (i.stage == plant.MaxStage -1 && i.reserved == true)
                 {
                     Destroy(i.obj);
-                    plants.RemoveAt(idx);
+                    i.obj = Instantiate(plant.GetPlantByStage(i.stage), pos, Quaternion.identity, transform);
+                    i.currTime = 0f;
+                    i.reserved = false;
                 }
+                // else if (i.stage == plant.MaxStage - 1 && i.currTime >= plant.GrowTime * 2)
+                // {
+                //     Destroy(i.obj);
+                //     plants.RemoveAt(idx);
+                // }
             }
         }
         plants.AddRange(germinatedPlants);

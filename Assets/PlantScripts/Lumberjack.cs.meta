@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: ddb719595a9fb44af84f75d87398f451
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - lumberjack: {instanceID: 0}
+  - terrain: {instanceID: 0}
+  - walk: {fileID: 100104, guid: 9c39760ff510e4c819fef499831824ac, type: 3}
+  - idle: {fileID: 100104, guid: 6813ff98e0786461497d2465e9bf601d, type: 3}
+  - lumber: {fileID: 100104, guid: b25d996f0a05c4b8db6e0d07a4e90aa1, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

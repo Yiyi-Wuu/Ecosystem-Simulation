@@ -7,11 +7,13 @@ public class SinglePlant
     public int stage;
     public float currTime;
     public float? totalTime; 
+    public bool reserved = false;
+    public int maxStage = 0;
 }
 public class PlantSpawner : MonoBehaviour
 {
     [SerializeField] protected PlantObject plant;
-    protected List<SinglePlant> plants = new List<SinglePlant>();
+    public List<SinglePlant> plants = new List<SinglePlant>();
     public Terrain terrain;
     public int plantSpawnCount = 10000;
 
