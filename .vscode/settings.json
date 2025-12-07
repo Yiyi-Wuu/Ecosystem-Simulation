@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Ecosystem_Good.slnx"
+    "dotnet.defaultSolution": "Graphics_Prac.slnx"
 }

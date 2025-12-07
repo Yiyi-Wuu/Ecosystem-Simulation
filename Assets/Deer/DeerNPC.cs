@@ -46,6 +46,13 @@ public class DeerNPC : MonoBehaviour
     private float predatorSearchTimer = 0f;
     private const float predatorSearchCooldown = 0.5f;
 
+    private StatsDisplay statsDisplay;
+
+    void Awake()
+    {
+        statsDisplay = GetComponentInChildren<StatsDisplay>();
+    }
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
@@ -95,6 +102,7 @@ public class DeerNPC : MonoBehaviour
         // If fleeing → flee logic only
         if (fleeing)
         {
+            statsDisplay.SetState("Fleeing");
             RunAway();
             return;
         }
@@ -106,12 +114,14 @@ public class DeerNPC : MonoBehaviour
             Vector3? dir = hunger.GetFoodDirection();
             if (dir != null)
             {
+                statsDisplay.SetState("SeekingFood");
                 MoveTowardFood(dir.Value);
                 return;
             }
         }
 
 
+        statsDisplay.SetState("WanderWithHerdSupport");
         WanderWithHerdSupport();
     }
     void MoveTowardFood(Vector3 dir)
