@@ -285,6 +285,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1977487261504202102, guid: 4ecab060b0afb5d4db61f7f1311b9e24, type: 3}
+      propertyPath: m_Height
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7402009758359158996, guid: 4ecab060b0afb5d4db61f7f1311b9e24, type: 3}
       propertyPath: m_Name
       value: Deer_001 (15)
@@ -1971,7 +1975,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HerdManager
   speciesTag: Deer
   maxHerdCount: 3
-  autoClusterDistance: 20
+  autoClusterDistance: 10
 --- !u!4 &1703351753
 Transform:
   m_ObjectHideFlags: 0

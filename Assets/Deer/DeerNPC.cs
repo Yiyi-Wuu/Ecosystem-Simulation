@@ -22,10 +22,14 @@ public class DeerNPC : MonoBehaviour
     public float calmDelay = 4f;
 
     [Header("Herd Influence")]
-    public float herdSteerWeight = 0.35f;
+    public float herdSteerWeight = 0.45f;
+
 
     private Animator anim;
     private HerdMember herdMember;
+    private CharacterController controller;
+    private Vector3 verticalVelocity = Vector3.zero;
+    private float gravity = -20f;
 
     // States
     private bool fleeing = false;
@@ -44,6 +48,7 @@ public class DeerNPC : MonoBehaviour
 
     void Start()
     {
+        controller = GetComponent<CharacterController>();
         smoothedDirection = transform.forward;
 
         anim = GetComponent<Animator>();
@@ -58,6 +63,16 @@ public class DeerNPC : MonoBehaviour
 
     void Update()
     {
+        if (controller.isGrounded)
+        {
+            verticalVelocity.y = -1f; // small downward force to stay grounded
+        }
+        else
+        {
+            verticalVelocity.y += gravity * Time.deltaTime;
+        }
+
+   
         // Update animation speed
         if (anim != null)
         {
@@ -109,7 +124,7 @@ public class DeerNPC : MonoBehaviour
         if (hunger && hunger.health.currentHealth < hunger.hungerThreshold * 0.5f)
             speed = runSpeed;
 
-        transform.position += dir * speed * Time.deltaTime;
+        controller.Move(dir * speed * Time.deltaTime);
 
         RotateTowards(dir);
     }
@@ -182,7 +197,7 @@ public class DeerNPC : MonoBehaviour
         Vector3 away = (transform.position - predator.position).normalized;
 
         // Move
-        transform.position += away * runSpeed * Time.deltaTime;
+        controller.Move(away * runSpeed * Time.deltaTime);
 
         // Turn
         RotateTowards(away);
@@ -221,18 +236,25 @@ public class DeerNPC : MonoBehaviour
             currentIdleTime = Random.Range(idleTimeMin, idleTimeMax);
         }
 
-        // Add herd influence
-        Vector3 moveDir = wanderDirection;
+        // Compute herd direction
+        Vector3 herdDir = Vector3.zero;
 
         if (herdMember != null && !herdMember.disableHerding)
         {
-            moveDir += herdMember.GetHerdDirection() * herdSteerWeight;
+            herdDir = herdMember.GetHerdDirection();
         }
+
+        // Blend wandering and herd direction
+        Vector3 moveDir = Vector3.Lerp(wanderDirection, herdDir, herdSteerWeight);
+
+        // If alone, use wandering only
+        if (herdDir.sqrMagnitude < 0.001f)
+            moveDir = wanderDirection;
 
         moveDir.y = 0;
         moveDir.Normalize();
 
-        // Obstacle avoidance raycast
+        // Obstacle avoidance BEFORE smoothing and movement
         Vector3 eye = transform.position + Vector3.up * 0.5f;
         if (Physics.Raycast(eye, moveDir, 1f))
         {
@@ -240,11 +262,17 @@ public class DeerNPC : MonoBehaviour
             return;
         }
 
-        // Move + Turn
-        // NO SMOOTHING — DIRECT movement
-        transform.position += moveDir * walkSpeed * Time.deltaTime;
-        RotateTowards(moveDir);
+        // Smooth final direction
+        smoothedDirection = Vector3.Slerp(smoothedDirection, moveDir, Time.deltaTime * 6f);
+
+        // Movement
+        Vector3 motion = smoothedDirection * walkSpeed * Time.deltaTime;
+        motion += verticalVelocity * Time.deltaTime;
+
+        controller.Move(motion);
+        RotateTowards(smoothedDirection);
     }
+
 
     void PickNewWanderDirection()
     {
