@@ -3,7 +3,7 @@ using System.Collections;
 
 public class FoodSpawner : MonoBehaviour
 {
-    public GameObject foodPrefab;
+    public GameObject[] foodPrefabs;
     public Terrain terrain;
 
     public float minSpawnTime = 2f;
@@ -35,12 +35,12 @@ public class FoodSpawner : MonoBehaviour
             // random X/Z in world space
             float x = Random.Range(0f, td.size.x) + tpos.x;
             float z = Random.Range(0f, td.size.z) + tpos.z;
-
             // terrain height at this point
             float y = terrain.SampleHeight(new Vector3(x, 0f, z)) + tpos.y;
-
             Vector3 pos = new Vector3(x, y, z);
-            Instantiate(foodPrefab, pos, Quaternion.identity, transform);
+
+            GameObject randomFood = foodPrefabs[Random.Range(0, foodPrefabs.Length)];
+            Instantiate(randomFood, pos, Quaternion.identity, transform);
         }
     }
 }

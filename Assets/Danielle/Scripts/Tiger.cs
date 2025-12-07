@@ -34,9 +34,8 @@ public class Tiger : MonoBehaviour
     public float matingHungerThreshold = 0.3f;
 
     [Header("Mating")]
-    [Tooltip("Gender (0 = Female, 1 = Male)")]
-    [Range(0f, 1f)]
-    public float gender = 0f;
+    [Tooltip("Gender (false = Female, true = Male)")]
+    public bool gender = false;
 
     [Tooltip("How far the tiger can detect potential mates")]
     [Range(5f, 30f)]
@@ -65,6 +64,7 @@ public class Tiger : MonoBehaviour
     [SerializeField] private float seekingMateTimer;
     [SerializeField] private float closestMateDistance = float.MaxValue;
 
+    private StatsDisplay statsDisplay;
     private CreatureMover m_Mover;
     private Vector2 moveAxis;
     private Vector3 lookTarget;
@@ -103,12 +103,15 @@ public class Tiger : MonoBehaviour
     private void Awake()
     {
         m_Mover = GetComponent<CreatureMover>();
+        statsDisplay = GetComponentInChildren<StatsDisplay>();
     }
 
     private void Start()
     {
-        float geneticVariation = Random.Range(0.8f, 1.25f);
+        Prey.Gender g = gender ? Prey.Gender.Male : Prey.Gender.Female;
+        statsDisplay.SetGender(g);
 
+        float geneticVariation = Random.Range(0.8f, 1.25f);
         baseWalkSpeed *= geneticVariation;
         baseRunSpeed *= geneticVariation;
 
@@ -133,8 +136,8 @@ public class Tiger : MonoBehaviour
         if (statusLogTimer >= 5f)
         {
             statusLogTimer = 0f;
-            string genderStr = gender < 0.5f ? "Female" : "Male";
-            Debug.Log($"[{name}] STATUS - State: {currentState}, Gender: {genderStr} ({gender:F2}), Hunger: {hunger:F2}, CanMate: {canMate}");
+            string genderStr = gender ? "Male" : "Female";
+            Debug.Log($"[{name}] STATUS - State: {currentState}, Gender: {genderStr}, Hunger: {hunger:F2}, CanMate: {canMate}");
         }
 
         switch (currentState)
@@ -148,6 +151,9 @@ public class Tiger : MonoBehaviour
         }
 
         m_Mover.SetInput(moveAxis, lookTarget, isRunning, false);
+
+        statsDisplay.SetHunger(hunger);
+        statsDisplay.SetState(currentState.ToString());
     }
 
     private void HandleWandering()
@@ -176,7 +182,7 @@ public class Tiger : MonoBehaviour
             }
         }
         // Look for mates if well-fed and able to mate
-        else if (canMate && gender < 0.5f) // Only females initiate mating
+        else if (canMate && !gender) // Only females initiate mating
         {
             Debug.Log($"[{name}] Female tiger looking for mate. Hunger: {hunger:F2}, CanMate: {canMate}");
             Tiger mate = FindNearestMate();
@@ -191,7 +197,7 @@ public class Tiger : MonoBehaviour
                 Debug.Log($"[{name}] No mate found within range {mateDetectionRadius}");
             }
         }
-        else if (gender < 0.5f && !canMate)
+        else if (!gender && !canMate)
         {
             Debug.Log($"[{name}] Female on mating cooldown. Time since last mate: {timeSinceLastMate:F2}/{mateCooldown}");
         }
@@ -571,8 +577,8 @@ public class Tiger : MonoBehaviour
                 }
 
                 // Check for opposite gender (one < 0.5, one >= 0.5)
-                bool thisIsFemale = gender < 0.5f;
-                bool otherIsFemale = otherTiger.gender < 0.5f;
+                bool thisIsFemale = !gender;
+                bool otherIsFemale = !otherTiger.gender;
                 if (thisIsFemale == otherIsFemale)
                 {
                     sameGenderCount++;
@@ -599,8 +605,8 @@ public class Tiger : MonoBehaviour
         if (mate == null) return false;
 
         // Check for opposite gender
-        bool thisIsFemale = gender < 0.5f;
-        bool otherIsFemale = mate.gender < 0.5f;
+        bool thisIsFemale = !gender;
+        bool otherIsFemale = !mate.gender;
         if (thisIsFemale == otherIsFemale) return false;
 
         // Allow targeting if mate can mate, OR if they're actively seeking/mating with us
@@ -640,8 +646,8 @@ public class Tiger : MonoBehaviour
         Tiger offspringTiger = offspring.GetComponent<Tiger>();
         if (offspringTiger != null)
         {
-            offspringTiger.gender = Random.value > 0.5f ? 1f : 0f;
-            Debug.Log($"[{name}] Baby gender set to: {(offspringTiger.gender >= 0.5f ? "Male" : "Female")} ({offspringTiger.gender})");
+            offspringTiger.gender = Random.value > 0.5f ? true : false;
+            Debug.Log($"[{name}] Baby gender set to: {(offspringTiger.gender ? "Male" : "Female")} ({offspringTiger.gender})");
         }
         else
         {
