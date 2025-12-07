@@ -8,7 +8,7 @@ public class Lumberjack: MonoBehaviour
     [SerializeField] protected LumberjackObject lumberjack;
     public Terrain terrain;
     private LumberStates currState;
-    private NavMeshAgent agent;
+    // private NavMeshAgent agent;
     public float moveSpeed = 5f;
     public SinglePlant destination;
     public Animator animator;
@@ -19,8 +19,8 @@ public class Lumberjack: MonoBehaviour
 
     public void Start()
     {
-        agent = GetComponent<NavMeshAgent>();
-        agent.speed = moveSpeed;
+        // agent = GetComponent<NavMeshAgent>();
+        // agent.speed = moveSpeed;
         animator.applyRootMotion = false;
 
         // animator.Play("Idle");
@@ -30,8 +30,8 @@ public class Lumberjack: MonoBehaviour
         // idle.SetActive(true);
         // lumber.SetActive(false);
         // Debug.Log("Walk"+walk==null);
-        animator.Play("Idle");
-        currState = LumberStates.IDLE;
+        animator.Play("Walk");
+        currState = LumberStates.WALK;
     }
 
     protected virtual void Update()
@@ -46,31 +46,38 @@ public class Lumberjack: MonoBehaviour
         }
         else
         {
-            agent.isStopped = false;
+            // agent.isStopped = false;
             destination.reserved = true;
-            agent.SetDestination(destination.obj.transform.position);
+            // agent.SetDestination(destination.obj.transform.position);
             float distance = Vector3.Distance(transform.position, destination.obj.transform.position);
-            if (currState!=LumberStates.WALK)
-            {
-                animator.Play("Walk");
-                currState = LumberStates.WALK;
+            Vector3 dir = (destination.obj.transform.position - transform.position).normalized;
+            if (distance >0.5f){
+                if (dir != Vector3.zero)
+                {
+                    Quaternion lookRot = Quaternion.LookRotation(dir);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, lookRot, 10f * Time.deltaTime);
+                }
+                transform.position += transform.forward * moveSpeed * Time.deltaTime;
+                if (currState!=LumberStates.WALK)
+                {
+                    animator.Play("Walk");
+                    currState = LumberStates.WALK;
+                }
             }
             if (distance < 0.5f)
             {
                 currTime+=Time.deltaTime;
-                agent.isStopped = true;
-                if (currTime < 3f){
+                // agent.isStopped = true;
+                if (currTime <= 2f){
                     if (currState != LumberStates.LUMBER)
                     {
-                        Debug.Log(distance);
                         animator.Play("Lumbering");
                         currState = LumberStates.LUMBER;
                     }
-                }else if (currTime > 3f)
+                }else if (currTime > 2f)
                 {
                     destination.stage++;
                     destination = null; 
-                    Debug.Log(destination.stage);
                     // walk.SetActive(false);
                     // idle.SetActive(true);
                     // lumber.SetActive(false);

@@ -91,6 +91,7 @@ public class TreeSpawner:PlantSpawner
                             offsetX *= Random.value > 0.5f ? 1f : -1f;
                             offsetZ *= Random.value > 0.5f ? 1f : -1f;
                             Vector3 newPos = pos + new Vector3(offsetX, 0f, offsetZ);
+                            newPos.y = Terrain.activeTerrain.SampleHeight(newPos);
                             GameObject obj = Instantiate(plant.GetPlantByStage(0), newPos, Quaternion.identity, transform);
                             germinatedPlants.Add(new SinglePlant { obj = obj, stage = 0, currTime = 0f ,totalTime = 0f,maxStage=plant.MaxStage});
                             float height = 0.5f; 
@@ -112,6 +113,10 @@ public class TreeSpawner:PlantSpawner
                     i.obj = Instantiate(plant.GetPlantByStage(i.stage), pos, Quaternion.identity, transform);
                     i.currTime = 0f;
                     i.reserved = false;
+                }else if (i.stage == plant.MaxStage - 1 && i.currTime > 3f)
+                {
+                    Destroy(i.obj);
+                    plants.RemoveAt(idx);
                 }
                 // else if (i.stage == plant.MaxStage - 1 && i.currTime >= plant.GrowTime * 2)
                 // {

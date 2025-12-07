@@ -15,6 +15,7 @@ public class LumberjackSpawner: MonoBehaviour
     public Terrain terrain;
     public int spawnCount = 100;
     public GameObject lumberjackPrefab;
+    private float currTime = 0f;
 
     protected int level;
     // private float currTime;
@@ -51,35 +52,39 @@ public class LumberjackSpawner: MonoBehaviour
     }
     public void Update()
     {
-        foreach (var lumberjackObj in lumberjacks)
-        {
-            Lumberjack lumberjack = lumberjackObj.obj.GetComponent<Lumberjack>(); 
-            if (lumberjack.destination == null)
+        currTime+=Time.deltaTime; 
+        if (currTime > 4f){
+            currTime = 0f;
+            foreach (var lumberjackObj in lumberjacks)
             {
-                SinglePlant best = null;
-                float minDist = float.MaxValue;
-                TreeSpawner[] treeList = FindObjectsOfType<TreeSpawner>();
-
-                foreach (TreeSpawner spawner in treeList)
+                Lumberjack lumberjack = lumberjackObj.obj.GetComponent<Lumberjack>(); 
+                if (lumberjack.destination == null)
                 {
-                    foreach (SinglePlant tree in spawner.deadList){
-                    
-                        if (!tree.reserved && tree.stage == tree.maxStage - 2)
-                        {
-                            float dist = Vector3.Distance(lumberjack.transform.position, tree.obj.transform.position);
-                            if (dist < minDist)
+                    SinglePlant best = null;
+                    float minDist = float.MaxValue;
+                    TreeSpawner[] treeList = FindObjectsOfType<TreeSpawner>();
+
+                    foreach (TreeSpawner spawner in treeList)
+                    {
+                        foreach (SinglePlant tree in spawner.deadList){
+                        
+                            if (!tree.reserved && tree.stage == tree.maxStage - 2)
                             {
-                                minDist = dist;
-                                best = tree;
+                                float dist = Vector3.Distance(lumberjack.transform.position, tree.obj.transform.position);
+                                if (dist < minDist)
+                                {
+                                    minDist = dist;
+                                    best = tree;
+                                }
                             }
                         }
                     }
-                }
 
-                if (best != null)
-                {
-                    best.reserved = true;
-                    lumberjack.destination = best;
+                    if (best != null)
+                    {
+                        best.reserved = true;
+                        lumberjack.destination = best;
+                    }
                 }
             }
         }
