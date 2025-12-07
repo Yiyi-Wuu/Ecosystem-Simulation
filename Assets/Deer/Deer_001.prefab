@@ -1241,7 +1241,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7402009758359158996}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 0.5
   m_Speed: 1.5
@@ -1346,8 +1346,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebfd5bf66105248d4bfaac1ad1de7910, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimalMating
-  matingRange: 4
-  matingCooldown: 3
+  matingRange: 3
+  matingCooldown: 10
   babyPrefab: {fileID: 7402009758359158996}
 --- !u!114 &7211994635249970437
 MonoBehaviour:
@@ -1381,7 +1381,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2

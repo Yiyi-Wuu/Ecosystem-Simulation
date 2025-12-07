@@ -10,7 +10,7 @@ public class HungerAI : MonoBehaviour
     [Header("Food Search")]
     public string foodTag = "Food";
     public float seekRadius = 30f;
-    public float eatDistance = 3f;
+    public float eatDistance = 2f;
     public float healthGainOnEat = 50f;
 
     [Header("Hunger Settings")]
@@ -148,5 +148,13 @@ public class HungerAI : MonoBehaviour
         food.SetActive(false);
 
         targetFood = null;
+    }
+    public Vector3? GetFoodDirection()
+    {
+        if (targetFood == null) return null;
+
+        Vector3 dir = (targetFood.transform.position - transform.position);
+        dir.y = 0;
+        return dir.normalized;
     }
 }

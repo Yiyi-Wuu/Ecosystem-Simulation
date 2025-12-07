@@ -44,6 +44,8 @@ public class DeerNPC : MonoBehaviour
 
     void Start()
     {
+        smoothedDirection = transform.forward;
+
         anim = GetComponent<Animator>();
         herdMember = GetComponent<HerdMember>();
 
@@ -82,15 +84,36 @@ public class DeerNPC : MonoBehaviour
             return;
         }
 
-        // Hunger stops wandering (leave this alone)
+       
         var hunger = GetComponent<HungerAI>();
-        if (hunger && hunger.health.currentHealth < hunger.hungerThreshold)
+        if (hunger != null && hunger.health.currentHealth < hunger.hungerThreshold)
         {
-            return; // Stop wandering movement so HungerAI can move the deer
+            Vector3? dir = hunger.GetFoodDirection();
+            if (dir != null)
+            {
+                MoveTowardFood(dir.Value);
+                return;
+            }
         }
+
 
         WanderWithHerdSupport();
     }
+    void MoveTowardFood(Vector3 dir)
+    {
+        float speed = walkSpeed;
+
+        var hunger = GetComponent<HungerAI>();
+
+        // If REALLY hungry → run
+        if (hunger && hunger.health.currentHealth < hunger.hungerThreshold * 0.5f)
+            speed = runSpeed;
+
+        transform.position += dir * speed * Time.deltaTime;
+
+        RotateTowards(dir);
+    }
+
 
     // -----------------------------
     // Predator Lookup
@@ -218,9 +241,9 @@ public class DeerNPC : MonoBehaviour
         }
 
         // Move + Turn
-        smoothedDirection = Vector3.Slerp(smoothedDirection, moveDir, Time.deltaTime * 2f);
-        transform.position += smoothedDirection * walkSpeed * Time.deltaTime;
-        RotateTowards(smoothedDirection);
+        // NO SMOOTHING — DIRECT movement
+        transform.position += moveDir * walkSpeed * Time.deltaTime;
+        RotateTowards(moveDir);
     }
 
     void PickNewWanderDirection()
@@ -242,7 +265,7 @@ public class DeerNPC : MonoBehaviour
     void RotateTowards(Vector3 direction)
     {
         if (direction.sqrMagnitude < 0.01f)
-            return;
+            direction = transform.forward;
 
         Quaternion target = Quaternion.LookRotation(direction);
         transform.rotation = Quaternion.Slerp(
