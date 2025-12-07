@@ -1257,11 +1257,11 @@ MonoBehaviour:
   neighborRadius: 18
   separationDistance: 5
   disableHerding: 0
-  alignmentWeight: 0.61
-  cohesionWeight: 0.91
-  separationWeight: 1.81
+  alignmentWeight: 0.91
+  cohesionWeight: 1.14
+  separationWeight: 1.37
   keepForwardWeight: 0.61
-  herdFollowWeight: 0.13
+  herdFollowWeight: 0.38
   nearbyMembers: []
 --- !u!114 &1315265331152871627
 MonoBehaviour:

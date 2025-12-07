@@ -207,7 +207,9 @@ public class DeerNPC : MonoBehaviour
         Vector3 away = (transform.position - predator.position).normalized;
 
         // Move
-        controller.Move(away * runSpeed * Time.deltaTime);
+        Vector3 motion = away * runSpeed * Time.deltaTime;
+        motion += verticalVelocity * Time.deltaTime;   // <-- gravity keeps them grounded
+        controller.Move(motion);
 
         // Turn
         RotateTowards(away);
