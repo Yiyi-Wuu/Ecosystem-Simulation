@@ -68,6 +68,7 @@ public class Prey : MonoBehaviour
     
     public Gender gender = Gender.Male;
 
+    private StatsDisplay statsDisplay;
     private CreatureMover m_Mover;
     private float eatingTimer;
     private float matingTimer;
@@ -95,10 +96,12 @@ public class Prey : MonoBehaviour
     void Awake()
     {
         m_Mover = GetComponent<CreatureMover>();
+        statsDisplay = GetComponentInChildren<StatsDisplay>();
     }
 
     void Start()
     {
+        statsDisplay.SetGender(gender);
         // Gender is set manually in the Inspector or assigned when spawned as offspring
         StartWandering();
     }
@@ -124,6 +127,9 @@ public class Prey : MonoBehaviour
         {
             EnterDeath();
         }
+
+        statsDisplay.SetHunger(hunger);
+        statsDisplay.SetState(currentState.ToString());
     }
 
     private void UpdateState()
@@ -505,14 +511,6 @@ public class Prey : MonoBehaviour
         {
             Gizmos.color = Color.blue;
             Gizmos.DrawRay(position, currentMoveDirection * 3f);
-        }
-
-        // Draw hunger bar above chicken
-        if (Application.isPlaying)
-        {
-            Vector3 barPos = position + Vector3.up * 2f;
-            Gizmos.color = Color.Lerp(Color.green, Color.red, hunger);
-            Gizmos.DrawCube(barPos, new Vector3(hunger, 0.1f, 0.1f));
         }
     }
 }

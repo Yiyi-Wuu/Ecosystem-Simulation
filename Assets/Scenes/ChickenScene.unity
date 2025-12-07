@@ -127,6 +127,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2314288976233503973, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.12999725
+      objectReference: {fileID: 0}
+    - target: {fileID: 2627571173586190273, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100097175450424656, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8073443194988779917, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
       propertyPath: m_Name
       value: ChickenM1
@@ -408,6 +428,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2314288976233503973, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.12999725
+      objectReference: {fileID: 0}
+    - target: {fileID: 2627571173586190273, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100097175450424656, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8073443194988779917, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
       propertyPath: m_Name
       value: ChickenM4
@@ -548,6 +588,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2314288976233503973, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.12999725
+      objectReference: {fileID: 0}
+    - target: {fileID: 2627571173586190273, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100097175450424656, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8073443194988779917, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
       propertyPath: m_Name
       value: ChickenF1
@@ -618,6 +678,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2314288976233503973, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.12999725
+      objectReference: {fileID: 0}
+    - target: {fileID: 2627571173586190273, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100097175450424656, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8073443194988779917, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
       propertyPath: m_Name
       value: ChickenM2
@@ -689,6 +769,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2314288976233503973, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.12999725
+      objectReference: {fileID: 0}
+    - target: {fileID: 2627571173586190273, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100097175450424656, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8073443194988779917, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
       propertyPath: m_Name
       value: ChickenF4
@@ -754,6 +854,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2314288976233503973, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.12999725
+      objectReference: {fileID: 0}
+    - target: {fileID: 2627571173586190273, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100097175450424656, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8073443194988779917, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
       propertyPath: m_Name
       value: ChickenM3
@@ -974,7 +1094,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3925b0a8f401a40f79bb0e9d36f989c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodSpawner
-  foodPrefab: {fileID: 5984911598340929997, guid: 629b456e5fe2348f09b78e60fee009b7, type: 3}
+  foodPrefabs:
+  - {fileID: 5984911598340929997, guid: 629b456e5fe2348f09b78e60fee009b7, type: 3}
+  - {fileID: 4559170794425237663, guid: 718d7b09f7702491fba18098cff3953c, type: 3}
   terrain: {fileID: 196219942}
   minSpawnTime: 1
   maxSpawnTime: 4
@@ -1007,6 +1129,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2314288976233503973, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.12999725
+      objectReference: {fileID: 0}
+    - target: {fileID: 2627571173586190273, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100097175450424656, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8073443194988779917, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
       propertyPath: m_Name
       value: ChickenF3
@@ -1072,6 +1214,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2314288976233503973, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.12999725
+      objectReference: {fileID: 0}
+    - target: {fileID: 2627571173586190273, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100097175450424656, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693201268287572562, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8073443194988779917, guid: 850e56319687041b6b2e8c9e7b62425e, type: 3}
       propertyPath: m_Name
       value: ChickenF2

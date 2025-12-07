@@ -103,7 +103,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00260dbb512de42a0b9f3998b73f278b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Food
-  nutritionValue: 0.15
+  nutritionValue: 0.1
   timeToEat: 1
 --- !u!136 &7051542339436030628
 CapsuleCollider:
