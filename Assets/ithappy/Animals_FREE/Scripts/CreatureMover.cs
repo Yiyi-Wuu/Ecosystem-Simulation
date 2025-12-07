@@ -284,6 +284,20 @@ namespace ithappy.Animals_FREE
             }
         }
 
+        public void SetMoveSpeeds(float walk, float run)
+        {
+            walk = Mathf.Max(walk, 0f);
+            run = Mathf.Max(run, walk);
+
+            // Update internal fields
+            m_WalkSpeed = walk;
+            m_RunSpeed = run;
+
+            // Also update MovementHandler
+            m_Movement.SetStats(walk, run, m_RotateSpeed, m_JumpHeight, m_Space);
+        }
+
+
         private class AnimationHandler
         {
             private readonly Animator m_Animator;
