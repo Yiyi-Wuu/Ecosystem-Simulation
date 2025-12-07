@@ -92,11 +92,11 @@ public class AnimalMating : MonoBehaviour
         isMating = true;
         matingTimer = 0f;
 
-        var a = GetComponent<UnityEngine.AI.NavMeshAgent>();
-        var b = partner.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        var deerA = GetComponent<DeerNPC>();
+        var deerB = partner.GetComponent<DeerNPC>();
 
-        if (a) a.isStopped = true;
-        if (b) b.isStopped = true;
+        if (deerA) deerA.enabled = false;
+        if (deerB) deerB.enabled = false;
 
         Debug.Log($"?? {name} mating with {partner.name} ...");
 
@@ -122,8 +122,8 @@ public class AnimalMating : MonoBehaviour
 
         Debug.Log($"?? BABY SPAWNED at {spawnPos}");
 
-        if (a) a.isStopped = false;
-        if (b) b.isStopped = false;
+        if (deerA) deerA.enabled = true;
+        if (deerB) deerB.enabled = true;
 
         yield return new WaitForSeconds(0.5f);
         isMating = false;

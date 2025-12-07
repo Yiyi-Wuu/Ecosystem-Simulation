@@ -1270,6 +1270,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeerNPC
   wanderRadius: 25
   walkSpeed: 0.8
+  runSpeed: 4
+  turnSpeed: 4
   idleTimeMin: 0.5
   idleTimeMax: 2.5
   predatorTag: Tiger
@@ -1277,8 +1279,6 @@ MonoBehaviour:
   predator: {fileID: 0}
   detectRadius: 100
   fleeRadius: 10
-  runSpeed: 4
-  fleeTurnSpeed: 200
   calmDelay: 4
   herdSteerWeight: 0.35
 --- !u!143 &1977487261504202102
@@ -1381,14 +1381,14 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.5
-  m_Height: 1
+  m_Height: 2.5
   m_Direction: 1
-  m_Center: {x: 0, y: 2, z: 0}
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!114 &-3410960677680001687
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1426,7 +1426,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   health: {fileID: 7211994635249970437}
-  agent: {fileID: -7252449191761439539}
   herdMember: {fileID: -3410960677680001687}
   deerNPC: {fileID: -6624553295600200681}
   foodTag: Food
@@ -1434,6 +1433,8 @@ MonoBehaviour:
   eatDistance: 5
   healthGainOnEat: 50
   hungerThreshold: 50
+  moveSpeed: 4
+  turnSpeed: 4
 --- !u!1 &7500468941402322376
 GameObject:
   m_ObjectHideFlags: 0

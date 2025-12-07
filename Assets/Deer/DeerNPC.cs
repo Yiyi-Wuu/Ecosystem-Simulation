@@ -1,77 +1,68 @@
 using UnityEngine;
-using UnityEngine.AI;
 
 public class DeerNPC : MonoBehaviour
 {
     public bool isFleeing => fleeing;
-    [Header("General Movement")]
+
+    [Header("Movement Settings")]
     public float wanderRadius = 10f;
-    public float walkSpeed = 0.8f;
-    public float idleTimeMin = 0.5f;
-    public float idleTimeMax = 2.5f;
+    public float walkSpeed = 2f;
+    public float runSpeed = 10f;
+    public float turnSpeed = 4f;
+    public float idleTimeMin = 3f;
+    public float idleTimeMax = 6f;
 
     [Header("Predator Detection")]
     public string predatorTag = "Tiger";
     public bool autoFindPredator = true;
 
     public Transform predator;
-    public float detectRadius = 100f;   // start getting nervous
-    public float fleeRadius = 80f;     // start actually fleeing
-
-    [Header("Flee Movement")]
-    public float runSpeed = 20f;
-    public float fleeTurnSpeed = 200f;
+    public float detectRadius = 100f;
+    public float fleeRadius = 80f;
     public float calmDelay = 4f;
 
-    [Header("Herd Influence (only while calm)")]
+    [Header("Herd Influence")]
     public float herdSteerWeight = 0.35f;
 
-    private NavMeshAgent agent;
     private Animator anim;
     private HerdMember herdMember;
 
+    // States
     private bool fleeing = false;
     private float calmTimer = 0f;
-
     private float idleTimer = 0f;
     private float currentIdleTime;
+    private Vector3 smoothedDirection = Vector3.zero;
 
-    // for periodic predator searching
+
+    // wandering
+    private Vector3 wanderDirection;
+
+    // predator search
     private float predatorSearchTimer = 0f;
     private const float predatorSearchCooldown = 0.5f;
 
     void Start()
     {
-        agent = GetComponent<NavMeshAgent>();
         anim = GetComponent<Animator>();
         herdMember = GetComponent<HerdMember>();
 
-        agent.speed = walkSpeed;
-        agent.angularSpeed = 80f;
-        agent.acceleration = 8f;
-
+        PickNewWanderDirection();
         currentIdleTime = Random.Range(idleTimeMin, idleTimeMax);
 
-        // Try to find predator once at startup
         if (autoFindPredator && predator == null)
-        {
             TryFindPredator();
-        }
-
-        // Evaluate on first frame so there's no weird freeze
-        EvaluatePredatorProximity();
     }
 
     void Update()
     {
-
-        Debug.Log("Deer Update running");
-        // Keep trying to find predator if missing
-        if (predator != null)
+        // Update animation speed
+        if (anim != null)
         {
-            float dist = Vector3.Distance(transform.position, predator.position);
-            Debug.Log($"{name} distance to predator = {dist}");
+            anim.SetFloat("Speed", fleeing ? runSpeed : walkSpeed);
         }
+
+        // Predator auto-search
         if (autoFindPredator && predator == null)
         {
             predatorSearchTimer -= Time.deltaTime;
@@ -82,78 +73,61 @@ public class DeerNPC : MonoBehaviour
             }
         }
 
-        if (anim != null)
-        {
-            anim.SetFloat("Speed", agent.velocity.magnitude);
-        }
-
         EvaluatePredatorProximity();
 
+        // If fleeing → flee logic only
         if (fleeing)
         {
             RunAway();
-            return; // absolutely no wandering/herd while fleeing
-        }
-        if (GetComponent<HungerAI>()?.health?.currentHealth < GetComponent<HungerAI>().hungerThreshold)
             return;
+        }
+
+        // Hunger stops wandering (leave this alone)
+        var hunger = GetComponent<HungerAI>();
+        if (hunger && hunger.health.currentHealth < hunger.hungerThreshold)
+        {
+            return; // Stop wandering movement so HungerAI can move the deer
+        }
 
         WanderWithHerdSupport();
     }
 
-    // -------------------------------------------------------
-    //    Try to find predator by tag (robust + debug logs)
-    // -------------------------------------------------------
+    // -----------------------------
+    // Predator Lookup
+    // -----------------------------
     void TryFindPredator()
     {
-        if (string.IsNullOrEmpty(predatorTag))
-            return;
-
         GameObject t = GameObject.FindGameObjectWithTag(predatorTag);
         if (t != null)
-        {
             predator = t.transform;
-            Debug.Log($"{name}: Found predator '{t.name}' with tag '{predatorTag}'");
-        }
-        else
-        {
-            // Uncomment if you want spammy debugging:
-            // Debug.Log($"{name}: Could not find any GameObject with tag '{predatorTag}'");
-        }
     }
 
-    // -------------------------------------------------------
-    //   Detection + Flee Trigger
-    // -------------------------------------------------------
+    // -----------------------------
+    // Predator Detection
+    // -----------------------------
     void EvaluatePredatorProximity()
     {
         if (predator == null) return;
 
-        Vector3 toPred = predator.position - transform.position;
-        float dist = toPred.magnitude;
+        float dist = Vector3.Distance(transform.position, predator.position);
 
-        // Early alert - look away from predator
+        // look at predator when nervous
         if (!fleeing && dist < detectRadius)
         {
-            Vector3 away = -toPred;
-            away.y = 0f;
-            if (away.sqrMagnitude > 0.001f)
-            {
-                Quaternion targetRot = Quaternion.LookRotation(away);
-                transform.rotation = Quaternion.Slerp(
-                    transform.rotation,
-                    targetRot,
-                    Time.deltaTime * 2f
-                );
-            }
+            Vector3 away = (transform.position - predator.position).normalized;
+            RotateTowards(away);
         }
 
-        // Start fleeing
+        // trigger fleeing
         if (!fleeing && dist < fleeRadius)
         {
             StartFleeing();
         }
     }
 
+    // -----------------------------
+    // Flee Start
+    // -----------------------------
     void StartFleeing()
     {
         if (fleeing) return;
@@ -161,79 +135,38 @@ public class DeerNPC : MonoBehaviour
         fleeing = true;
         calmTimer = 0f;
 
-        Debug.Log($"{name} STARTED FLEEING!");
-
-        // Disable herding influence
         if (herdMember != null)
             herdMember.disableHerding = true;
 
-        // Max flee stats
-        agent.speed = runSpeed;
-        agent.acceleration = 60f;
-        agent.angularSpeed = fleeTurnSpeed;
-
         if (anim != null)
             anim.SetBool("IsRunning", true);
-
-        // INITIAL FLEE BURST — CRITICAL!
-        if (predator != null)
-        {
-            Vector3 fleeDir = (transform.position - predator.position);
-            fleeDir.y = 0f;
-
-            if (fleeDir.sqrMagnitude < 0.1f)
-                fleeDir = transform.forward;
-
-            fleeDir.Normalize();
-
-
-            Vector3 fleeTarget = transform.position + fleeDir * 20f;
-
-            NavMeshHit hit;
-            if (NavMesh.SamplePosition(fleeTarget, out hit, 20f, NavMesh.AllAreas))
-            {
-                agent.SetDestination(hit.position);
-                Debug.Log($"{name} initial flee burst toward {hit.position}");
-            }
-        }
     }
 
-
-    // -------------------------------------------------------
-    //              Active Fleeing Logic
-    // -------------------------------------------------------
+    // -----------------------------
+    // Flee Movement (NO NavMesh)
+    // -----------------------------
     void RunAway()
     {
         calmTimer += Time.deltaTime;
 
         if (predator == null)
         {
-            // no predator anymore, calm down
             StopFleeing();
             return;
         }
 
-        Vector3 away = (transform.position - predator.position);
-        away.y = 0f;
+        // direction away from predator
+        Vector3 away = (transform.position - predator.position).normalized;
 
-        if (away.sqrMagnitude < 0.001f)
-            away = transform.forward;
+        // Move
+        transform.position += away * runSpeed * Time.deltaTime;
 
-        away.Normalize();
-
-        // run a good distance away each time
-        float fleeStepDistance = 12f;
-        Vector3 target = transform.position + away * fleeStepDistance;
-
-        NavMeshHit hit;
-        if (NavMesh.SamplePosition(target, out hit, fleeStepDistance, NavMesh.AllAreas))
-        {
-            agent.SetDestination(hit.position);
-        }
+        // Turn
+        RotateTowards(away);
 
         float dist = Vector3.Distance(transform.position, predator.position);
 
-        // Calm down after some time + distance
+        // calm down condition
         if (dist > detectRadius * 1.3f && calmTimer > calmDelay)
         {
             StopFleeing();
@@ -242,69 +175,83 @@ public class DeerNPC : MonoBehaviour
 
     void StopFleeing()
     {
-        if (herdMember != null)
-            herdMember.disableHerding = false;
         fleeing = false;
 
-        agent.speed = walkSpeed;
-        agent.acceleration = 8f;
-        agent.angularSpeed = 80f;
+        if (herdMember != null)
+            herdMember.disableHerding = false;
 
         if (anim != null)
             anim.SetBool("IsRunning", false);
     }
 
-    // -------------------------------------------------------
-    //           Wandering + Herd Influence (only calm)
-    // -------------------------------------------------------
+    // -----------------------------
+    // Wandering + Herd Influence
+    // -----------------------------
     void WanderWithHerdSupport()
     {
-        if (fleeing)
-            return;   // STOP wandering entirely while fleeing
-
-        if (agent.pathPending || agent.remainingDistance > agent.stoppingDistance)
-            return;
-
         idleTimer += Time.deltaTime;
 
         if (idleTimer >= currentIdleTime)
         {
-            Vector3 target = RandomNavPoint();
-
-            if (herdMember != null && !herdMember.disableHerding)
-            {
-                Vector3 herdDir = herdMember.GetHerdDirection();
-                target += herdDir * herdSteerWeight * wanderRadius;
-            }
-
-            agent.SetDestination(target);
-
+            PickNewWanderDirection();
             idleTimer = 0f;
             currentIdleTime = Random.Range(idleTimeMin, idleTimeMax);
         }
+
+        // Add herd influence
+        Vector3 moveDir = wanderDirection;
+
+        if (herdMember != null && !herdMember.disableHerding)
+        {
+            moveDir += herdMember.GetHerdDirection() * herdSteerWeight;
+        }
+
+        moveDir.y = 0;
+        moveDir.Normalize();
+
+        // Obstacle avoidance raycast
+        Vector3 eye = transform.position + Vector3.up * 0.5f;
+        if (Physics.Raycast(eye, moveDir, 1f))
+        {
+            PickNewWanderDirection();
+            return;
+        }
+
+        // Move + Turn
+        smoothedDirection = Vector3.Slerp(smoothedDirection, moveDir, Time.deltaTime * 2f);
+        transform.position += smoothedDirection * walkSpeed * Time.deltaTime;
+        RotateTowards(smoothedDirection);
     }
 
-
-    Vector3 RandomNavPoint()
+    void PickNewWanderDirection()
     {
-        Vector3 randomDirection = Random.insideUnitSphere * wanderRadius + transform.position;
-        NavMesh.SamplePosition(randomDirection, out NavMeshHit hit, wanderRadius, NavMesh.AllAreas);
-        return hit.position;
+        // Slowly rotate the wander direction instead of snapping
+        float angleChange = Random.Range(-45f, 45f);  // small change
+        float currentAngle = Mathf.Atan2(wanderDirection.x, wanderDirection.z) * Mathf.Rad2Deg;
+
+        float newAngle = currentAngle + angleChange;
+        newAngle *= Mathf.Deg2Rad;
+
+        wanderDirection = new Vector3(Mathf.Sin(newAngle), 0, Mathf.Cos(newAngle));
     }
 
-    // -------------------------------------------------------
-    //              Debug Gizmos (Scene View)
-    // -------------------------------------------------------
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(1f, 0.6f, 0f, 0.3f); // orange-ish
-        Gizmos.DrawWireSphere(transform.position, detectRadius);
 
-        Gizmos.color = new Color(1f, 0f, 0f, 0.5f);   // red
-        Gizmos.DrawWireSphere(transform.position, fleeRadius);
-    }
-    public bool IsFleeing()
+    // -----------------------------
+    // Rotation Helper
+    // -----------------------------
+    void RotateTowards(Vector3 direction)
     {
-        return fleeing;
+        if (direction.sqrMagnitude < 0.01f)
+            return;
+
+        Quaternion target = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.Slerp(
+            transform.rotation,
+            target,
+            Time.deltaTime * turnSpeed
+        );
     }
+
+    // -----------------------------
+    public bool IsFleeing() => fleeing;
 }

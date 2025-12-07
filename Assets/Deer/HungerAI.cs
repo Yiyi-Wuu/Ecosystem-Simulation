@@ -1,16 +1,14 @@
 using UnityEngine;
-using UnityEngine.AI;
 
 public class HungerAI : MonoBehaviour
 {
     [Header("Dependencies")]
     public HealthComponent health;
-    public NavMeshAgent agent;
     public HerdMember herdMember;
     public DeerNPC deerNPC;   // only checked for fleeing
 
     [Header("Food Search")]
-    public string foodTag = "Food";   // ← tag your mushrooms with this
+    public string foodTag = "Food";
     public float seekRadius = 30f;
     public float eatDistance = 3f;
     public float healthGainOnEat = 50f;
@@ -20,9 +18,13 @@ public class HungerAI : MonoBehaviour
 
     private GameObject targetFood = null;
 
+    // NEW: movement settings (replaces NavMeshAgent)
+    public float moveSpeed = 4f;           // same as walk speed
+    public float turnSpeed = 4f;           // smooth turning
+
     void Update()
     {
-        if (!health || !agent) return;
+        if (!health) return;
 
         // ---------------------------------------
         // 1. FLEEING OVERRIDES EVERYTHING
@@ -61,9 +63,9 @@ public class HungerAI : MonoBehaviour
             return;
 
         // ---------------------------------------
-        // 5. Move toward food
+        // 5. Move toward food  (NO NAVMESH)
         // ---------------------------------------
-        agent.SetDestination(targetFood.transform.position);
+        MoveTowardFood(targetFood);   // CHANGED
 
         // ---------------------------------------
         // 6. When close → eat food
@@ -99,6 +101,33 @@ public class HungerAI : MonoBehaviour
         }
 
         return closest;
+    }
+
+    // -------------------------------------------------------
+    // MOVE TOWARD FOOD (REPLACES NavMeshAgent.SetDestination)
+    // -------------------------------------------------------
+    void MoveTowardFood(GameObject food)
+    {
+        Vector3 targetPos = food.transform.position;
+        Vector3 direction = targetPos - transform.position;
+        direction.y = 0;
+
+        // no tiny vectors
+        if (direction.sqrMagnitude < 0.01f)
+            return;
+
+        direction.Normalize();
+
+        // Smooth turn toward direction
+        Quaternion targetRot = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.Slerp(
+            transform.rotation,
+            targetRot,
+            Time.deltaTime * turnSpeed
+        );
+
+        // Move forward
+        transform.position += transform.forward * moveSpeed * Time.deltaTime;
     }
 
     // -------------------------------------------------------
