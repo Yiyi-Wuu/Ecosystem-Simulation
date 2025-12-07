@@ -292,14 +292,16 @@ public class DeerNPC : MonoBehaviour
     // -----------------------------
     void RotateTowards(Vector3 direction)
     {
-        if (direction.sqrMagnitude < 0.01f)
-            direction = transform.forward;
+        direction.y = 0f; // ignore vertical direction
 
-        Quaternion target = Quaternion.LookRotation(direction);
-        transform.rotation = Quaternion.Slerp(
+        if (direction.sqrMagnitude < 0.0001f)
+            return; // no direction to rotate to
+
+        Quaternion targetRot = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.RotateTowards(
             transform.rotation,
-            target,
-            Time.deltaTime * turnSpeed
+            targetRot,
+            turnSpeed * 100f * Time.deltaTime   // MUCH more reactive
         );
     }
 
