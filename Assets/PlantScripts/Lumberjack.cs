@@ -9,7 +9,7 @@ public class Lumberjack: MonoBehaviour
     public Terrain terrain;
     private LumberStates currState;
     // private NavMeshAgent agent;
-    public float moveSpeed = 5f;
+    public float moveSpeed = 3f;
     public SinglePlant destination;
     public Animator animator;
     // public GameObject walk;
