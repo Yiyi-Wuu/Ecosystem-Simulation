@@ -13,6 +13,13 @@ public class HealthComponent : MonoBehaviour
 
     public System.Action OnHungry;        // fired once when hunger begins
 
+    private StatsDisplay statsDisplay;
+
+    void Awake()
+    {
+        statsDisplay = GetComponentInChildren<StatsDisplay>();
+    }
+
     void Start()
     {
         currentHealth = maxHealth;
@@ -34,6 +41,9 @@ public class HealthComponent : MonoBehaviour
         {
             Die();
         }
+
+        float hunger = 1.0f - (currentHealth / maxHealth);
+        statsDisplay.SetHunger(hunger);
     }
 
     public void AddHealth(float amount)
