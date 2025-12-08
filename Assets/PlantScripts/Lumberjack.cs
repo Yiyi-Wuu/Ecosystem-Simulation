@@ -50,14 +50,18 @@ public class Lumberjack: MonoBehaviour
             destination.reserved = true;
             // agent.SetDestination(destination.obj.transform.position);
             float distance = Vector3.Distance(transform.position, destination.obj.transform.position);
-            Vector3 dir = (destination.obj.transform.position - transform.position).normalized;
-            if (distance >0.5f){
+            if (distance >=0.5f){
+                Vector3 dir = (destination.obj.transform.position - transform.position).normalized;
                 if (dir != Vector3.zero)
                 {
-                    Quaternion lookRot = Quaternion.LookRotation(dir);
-                    transform.rotation = Quaternion.Slerp(transform.rotation, lookRot, 10f * Time.deltaTime);
+                    Quaternion rot = Quaternion.LookRotation(dir);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, rot, 10f * Time.deltaTime);
                 }
                 transform.position += transform.forward * moveSpeed * Time.deltaTime;
+                Vector3 pos = transform.position;
+                pos.y = Terrain.activeTerrain.SampleHeight(pos);
+                transform.position = pos;
+
                 if (currState!=LumberStates.WALK)
                 {
                     animator.Play("Walk");
