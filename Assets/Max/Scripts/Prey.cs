@@ -352,7 +352,7 @@ public class Prey : MonoBehaviour
         moveAxis = Vector2.zero;
         isRunning = false;
 
-        Debug.Log($"{gameObject.name} died of hunger!");
+        // Debug.Log($"{gameObject.name} died of hunger!");
         StartCoroutine(DeathSequence());
     }
 
@@ -447,7 +447,7 @@ public class Prey : MonoBehaviour
     {
         if (preyPrefab == null)
         {
-            Debug.LogWarning("No prey prefab assigned for spawning offspring!");
+            // Debug.LogWarning("No prey prefab assigned for spawning offspring!");
             return;
         }
 
@@ -462,7 +462,7 @@ public class Prey : MonoBehaviour
             offspringPrey.gender = Random.value > 0.5f ? Gender.Male : Gender.Female;
         }
 
-        Debug.Log($"{gameObject.name} and {targetMate.gameObject.name} produced offspring!");
+        // Debug.Log($"{gameObject.name} and {targetMate.gameObject.name} produced offspring!");
     }
 
     private IEnumerator DeathSequence()
