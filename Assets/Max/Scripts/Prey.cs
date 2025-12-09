@@ -70,12 +70,19 @@ public class Prey : MonoBehaviour
 
     private StatsDisplay statsDisplay;
     private CreatureMover m_Mover;
+    private PathFollower pathFollower;
     private float eatingTimer;
     private float matingTimer;
 
     private Vector2 moveAxis;
     private Vector3 lookTarget;
     private bool isRunning;
+
+    [Header("Pathfinding")]
+    [Tooltip("How often to recalculate path (seconds)")]
+    [Range(0.5f, 5f)]
+    public float pathUpdateRate = 1f;
+    private float pathUpdateTimer = 0f;
 
     private enum State
     {
@@ -97,6 +104,7 @@ public class Prey : MonoBehaviour
     {
         m_Mover = GetComponent<CreatureMover>();
         statsDisplay = GetComponentInChildren<StatsDisplay>();
+        pathFollower = gameObject.AddComponent<PathFollower>();
     }
 
     void Start()
@@ -202,10 +210,31 @@ public class Prey : MonoBehaviour
         if (distanceToFood <= eatingDistance)
         {
             StartEating(targetFood);
+            return;
         }
 
-        moveAxis = new Vector2(0, 1);
-        lookTarget = foodPosition;
+        // Use pathfinding to move toward food
+        pathUpdateTimer += Time.deltaTime;
+        if (pathUpdateTimer >= pathUpdateRate || !pathFollower.hasPath)
+        {
+            pathUpdateTimer = 0f;
+            pathFollower.RequestPath(transform.position, foodPosition);
+        }
+
+        if (pathFollower.hasPath && pathFollower.MoveTowardsWaypoint(0.5f))
+        {
+            Vector3 waypoint = pathFollower.GetCurrentWaypoint();
+            Vector3 direction = (waypoint - transform.position).normalized;
+            moveAxis = new Vector2(direction.x, direction.z).normalized;
+            lookTarget = waypoint;
+            isRunning = false;
+        }
+        else
+        {
+            // Fallback to direct movement if no path
+            moveAxis = new Vector2(0, 1);
+            lookTarget = foodPosition;
+        }
     }
     
     private void HandleEatingState()
@@ -267,10 +296,31 @@ public class Prey : MonoBehaviour
         if (distanceToMate <= matingDistance && IsMutualInterest(targetMate))
         {
             StartMating(targetMate);
+            return;
         }
 
-        moveAxis = new Vector2(0, 1);
-        lookTarget = matePosition;
+        // Use pathfinding to move toward mate
+        pathUpdateTimer += Time.deltaTime;
+        if (pathUpdateTimer >= pathUpdateRate || !pathFollower.hasPath)
+        {
+            pathUpdateTimer = 0f;
+            pathFollower.RequestPath(transform.position, matePosition);
+        }
+
+        if (pathFollower.hasPath && pathFollower.MoveTowardsWaypoint(0.5f))
+        {
+            Vector3 waypoint = pathFollower.GetCurrentWaypoint();
+            Vector3 direction = (waypoint - transform.position).normalized;
+            moveAxis = new Vector2(direction.x, direction.z).normalized;
+            lookTarget = waypoint;
+            isRunning = false;
+        }
+        else
+        {
+            // Fallback to direct movement if no path
+            moveAxis = new Vector2(0, 1);
+            lookTarget = matePosition;
+        }
     }
 
     private void HandleMatingState()
@@ -304,6 +354,7 @@ public class Prey : MonoBehaviour
     {
         currentState = State.Wandering;
         targetFood = null;
+        pathFollower.ClearPath();
         ChooseNewWanderDirection();
     }
 
@@ -352,7 +403,7 @@ public class Prey : MonoBehaviour
         moveAxis = Vector2.zero;
         isRunning = false;
 
-        Debug.Log($"{gameObject.name} died of hunger!");
+        // Debug.Log($"{gameObject.name} died of hunger!");
         StartCoroutine(DeathSequence());
     }
 
@@ -447,7 +498,7 @@ public class Prey : MonoBehaviour
     {
         if (preyPrefab == null)
         {
-            Debug.LogWarning("No prey prefab assigned for spawning offspring!");
+            // Debug.LogWarning("No prey prefab assigned for spawning offspring!");
             return;
         }
 
@@ -462,7 +513,7 @@ public class Prey : MonoBehaviour
             offspringPrey.gender = Random.value > 0.5f ? Gender.Male : Gender.Female;
         }
 
-        Debug.Log($"{gameObject.name} and {targetMate.gameObject.name} produced offspring!");
+        // Debug.Log($"{gameObject.name} and {targetMate.gameObject.name} produced offspring!");
     }
 
     private IEnumerator DeathSequence()

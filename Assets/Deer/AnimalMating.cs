@@ -69,7 +69,7 @@ public class AnimalMating : MonoBehaviour
 
             // Distance
             float dist = Vector3.Distance(transform.position, other.transform.position);
-            Debug.Log($"{name} sees {other.name} at distance {dist:F2}");
+            // Debug.Log($"{name} sees {other.name} at distance {dist:F2}");
             // If either deer is fleeing skip mating
             var otherDeer = other.GetComponent<DeerNPC>();
             if (otherDeer != null && otherDeer.isFleeing)
@@ -80,7 +80,7 @@ public class AnimalMating : MonoBehaviour
 
             if (dist <= matingRange)
             {
-                Debug.Log($"?? {name} FOUND MATE: {other.name}");
+                // Debug.Log($"?? {name} FOUND MATE: {other.name}");
                 StartCoroutine(MateRoutine(other));
                 return;
             }
@@ -98,7 +98,7 @@ public class AnimalMating : MonoBehaviour
         if (deerA) deerA.enabled = false;
         if (deerB) deerB.enabled = false;
 
-        Debug.Log($"?? {name} mating with {partner.name} ...");
+        // Debug.Log($"?? {name} mating with {partner.name} ...");
 
         yield return new WaitForSeconds(1f); // small pause for realism
 
@@ -120,7 +120,7 @@ public class AnimalMating : MonoBehaviour
             grow.isAdult = false;
         }
 
-        Debug.Log($"?? BABY SPAWNED at {spawnPos}");
+        // Debug.Log($"?? BABY SPAWNED at {spawnPos}");
 
         if (deerA) deerA.enabled = true;
         if (deerB) deerB.enabled = true;

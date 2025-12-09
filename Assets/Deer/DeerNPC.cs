@@ -7,8 +7,8 @@ public class DeerNPC : MonoBehaviour
     [Header("Movement Settings")]
     public float wanderRadius = 10f;
     public float walkSpeed = 2f;
-    public float runSpeed = 10f;
-    public float turnSpeed = 4f;
+    public float runSpeed = 16f;  // Increased from 10f - flee much faster
+    public float turnSpeed = 6f;  // Increased from 4f - turn faster when fleeing
     public float idleTimeMin = 3f;
     public float idleTimeMax = 6f;
 
@@ -18,8 +18,8 @@ public class DeerNPC : MonoBehaviour
 
     public Transform predator;
     public float detectRadius = 100f;
-    public float fleeRadius = 80f;
-    public float calmDelay = 4f;
+    public float fleeRadius = 100f;  // Increased from 80f - start fleeing earlier
+    public float calmDelay = 5f;  // Increased from 4f - stay cautious longer
 
     [Header("Herd Influence")]
     public float herdSteerWeight = 0.45f;
@@ -206,18 +206,25 @@ public class DeerNPC : MonoBehaviour
         // direction away from predator
         Vector3 away = (transform.position - predator.position).normalized;
 
+        float dist = Vector3.Distance(transform.position, predator.position);
+
+        // Sprint faster when predator is very close (panic mode)
+        float currentRunSpeed = runSpeed;
+        if (dist < fleeRadius * 0.5f)
+        {
+            currentRunSpeed *= 1.3f;  // 30% speed boost when in danger
+        }
+
         // Move
-        Vector3 motion = away * runSpeed * Time.deltaTime;
+        Vector3 motion = away * currentRunSpeed * Time.deltaTime;
         motion += verticalVelocity * Time.deltaTime;   // <-- gravity keeps them grounded
         controller.Move(motion);
 
-        // Turn
-        RotateTowards(away);
+        // Turn faster when fleeing
+        RotateTowardsFast(away);
 
-        float dist = Vector3.Distance(transform.position, predator.position);
-
-        // calm down condition
-        if (dist > detectRadius * 1.3f && calmTimer > calmDelay)
+        // calm down condition - require more distance
+        if (dist > detectRadius * 1.5f && calmTimer > calmDelay)
         {
             StopFleeing();
         }
@@ -314,6 +321,21 @@ public class DeerNPC : MonoBehaviour
             transform.rotation,
             targetRot,
             turnSpeed * 100f * Time.deltaTime   // MUCH more reactive
+        );
+    }
+
+    void RotateTowardsFast(Vector3 direction)
+    {
+        direction.y = 0f; // ignore vertical direction
+
+        if (direction.sqrMagnitude < 0.0001f)
+            return; // no direction to rotate to
+
+        Quaternion targetRot = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation,
+            targetRot,
+            turnSpeed * 180f * Time.deltaTime   // Even faster turning when fleeing
         );
     }
 

@@ -4,13 +4,18 @@ using ithappy.Animals_FREE;
 [RequireComponent(typeof(CreatureMover))]
 public class Tiger : MonoBehaviour
 {
-    [Tooltip("How far the tiger can detect prey")]
+    [Header("Hunting")]
+    [Tooltip("Base detection radius when not hungry")]
     [Range(5f, 50f)]
-    public float detectionRadius = 20f;
+    public float baseDetectionRadius = 20f;
+
+    [Tooltip("Maximum detection radius multiplier when very hungry")]
+    [Range(1f, 5f)]
+    public float hungerDetectionMultiplier = 2.5f;
 
     [Tooltip("How close the tiger needs to be to attack")]
     [Range(0.5f, 5f)]
-    public float attackRange = 2f;
+    public float attackRange = 1.5f;  // Reduced from 2f - must get closer to attack
 
     [Tooltip("How often the tiger picks a new random wander direction")]
     [Range(2f, 10f)]
@@ -18,7 +23,7 @@ public class Tiger : MonoBehaviour
 
     [Tooltip("How fast the tiger gets hungry (seconds until starvation)")]
     [Range(60f, 300f)]
-    public float metabolismRate = 120f;
+    public float metabolismRate = 100f;  // Reduced from 120f - gets hungry faster
     
     [Tooltip("How far the tiger can detect food")]
     [Range(5f, 30f)]
@@ -29,9 +34,13 @@ public class Tiger : MonoBehaviour
     //same as attack range
     public float eatingDistance = 1.5f;
 
-    [Tooltip("Hunger threshold below which tiger will seek mates")]
+    [Tooltip("Hunger threshold below which tiger will seek mates (higher = prioritize mating over hunting)")]
     [Range(0f, 0.5f)]
     public float matingHungerThreshold = 0.3f;
+
+    [Tooltip("Hunger threshold above which tiger becomes desperate and hunts more aggressively")]
+    [Range(0.5f, 1f)]
+    public float desperateHungerThreshold = 0.7f;
 
     [Header("Mating")]
     [Tooltip("Gender (false = Female, true = Male)")]
@@ -66,12 +75,19 @@ public class Tiger : MonoBehaviour
 
     private StatsDisplay statsDisplay;
     private CreatureMover m_Mover;
+    private PathFollower pathFollower;
     private Vector2 moveAxis;
     private Vector3 lookTarget;
     private bool isRunning;
 
-    private float baseWalkSpeed = 1f;
-    private float baseRunSpeed = 4f;
+    private float baseWalkSpeed = 0.8f;  // Reduced from 1f
+    private float baseRunSpeed = 3.2f;  // Reduced from 4f
+
+    [Header("Pathfinding")]
+    [Tooltip("How often to recalculate path (seconds)")]
+    [Range(0.5f, 5f)]
+    public float pathUpdateRate = 1f;
+    private float pathUpdateTimer = 0f;
 
     private float currentRunMultiplier = 0f;
     public float chaseAcceleration = 1.5f;
@@ -104,6 +120,7 @@ public class Tiger : MonoBehaviour
     {
         m_Mover = GetComponent<CreatureMover>();
         statsDisplay = GetComponentInChildren<StatsDisplay>();
+        pathFollower = gameObject.AddComponent<PathFollower>();
     }
 
     private void Start()
@@ -128,7 +145,7 @@ public class Tiger : MonoBehaviour
         if (!canMate && timeSinceLastMate >= mateCooldown)
         {
             canMate = true;
-            Debug.Log($"[{name}] Mate cooldown complete, now available to mate");
+            // Debug.Log($"[{name}] Mate cooldown complete, now available to mate");
         }
 
         // Periodic status log every 5 seconds
@@ -137,7 +154,7 @@ public class Tiger : MonoBehaviour
         {
             statusLogTimer = 0f;
             string genderStr = gender ? "Male" : "Female";
-            Debug.Log($"[{name}] STATUS - State: {currentState}, Gender: {genderStr}, Hunger: {hunger:F2}, CanMate: {canMate}");
+            // Debug.Log($"[{name}] STATUS - State: {currentState}, Gender: {genderStr}, Hunger: {hunger:F2}, CanMate: {canMate}");
         }
 
         switch (currentState)
@@ -171,35 +188,44 @@ public class Tiger : MonoBehaviour
             return;
         }
 
+        // Always look for prey first, prioritizing it more when hungry
+        Transform prey = FindClosestPrey();
+
+        // If hungry (above mating threshold) or found prey nearby, hunt
         if (hunger > matingHungerThreshold)
         {
-            // Look for prey while wandering
-            Transform prey = FindClosestPrey();
             if (prey != null)
             {
                 StartHunting(prey);
                 return;
             }
         }
-        // Look for mates if well-fed and able to mate
-        else if (canMate && !gender) // Only females initiate mating
+        // Even when not very hungry, if prey is very close, hunt it
+        else if (prey != null && Vector3.Distance(transform.position, prey.position) < baseDetectionRadius * 0.5f)
         {
-            Debug.Log($"[{name}] Female tiger looking for mate. Hunger: {hunger:F2}, CanMate: {canMate}");
+            StartHunting(prey);
+            return;
+        }
+
+        // Look for mates if well-fed and able to mate
+        if (hunger <= matingHungerThreshold && canMate && !gender) // Only females initiate mating
+        {
+            // Debug.Log($"[{name}] Female tiger looking for mate. Hunger: {hunger:F2}, CanMate: {canMate}");
             Tiger mate = FindNearestMate();
             if (mate != null)
             {
-                Debug.Log($"[{name}] Found mate: {mate.name}");
+                // Debug.Log($"[{name}] Found mate: {mate.name}");
                 StartSeekingMate(mate);
                 return;
             }
             else
             {
-                Debug.Log($"[{name}] No mate found within range {mateDetectionRadius}");
+                // Debug.Log($"[{name}] No mate found within range {mateDetectionRadius}");
             }
         }
         else if (!gender && !canMate)
         {
-            Debug.Log($"[{name}] Female on mating cooldown. Time since last mate: {timeSinceLastMate:F2}/{mateCooldown}");
+            // Debug.Log($"[{name}] Female on mating cooldown. Time since last mate: {timeSinceLastMate:F2}/{mateCooldown}");
         }
 
         // Vector3 rayOrigin = transform.position + Vector3.up * 0.5f;
@@ -259,24 +285,45 @@ public class Tiger : MonoBehaviour
             return;
         }
 
-        if (distance < detectionRadius / 2f)
+        // More aggressive chasing when desperate
+        float chaseThreshold = hunger > desperateHungerThreshold ? GetCurrentDetectionRadius() * 0.75f : GetCurrentDetectionRadius() * 0.5f;
+        if (distance < chaseThreshold)
         {
             StartChasing(targetPrey);
             return;
         }
 
-        // Walk toward prey, but stop if too close to avoid walking through
-        if (distance > attackRange * 1.5f)
+        // Use pathfinding to walk toward prey
+        pathUpdateTimer += Time.deltaTime;
+        if (pathUpdateTimer >= pathUpdateRate || !pathFollower.hasPath)
         {
-            moveAxis = new Vector2(0, 1);
-            lookTarget = preyPos;
+            pathUpdateTimer = 0f;
+            pathFollower.RequestPath(transform.position, preyPos);
+        }
+
+        if (pathFollower.hasPath && pathFollower.MoveTowardsWaypoint(0.5f))
+        {
+            Vector3 waypoint = pathFollower.GetCurrentWaypoint();
+            Vector3 direction = (waypoint - transform.position).normalized;
+            moveAxis = new Vector2(direction.x, direction.z).normalized;
+            lookTarget = waypoint;
             isRunning = false;
         }
         else
         {
-            moveAxis = Vector2.zero;
-            lookTarget = preyPos;
-            isRunning = false;
+            // Fallback to direct movement if no path
+            if (distance > attackRange * 1.5f)
+            {
+                moveAxis = new Vector2(0, 1);
+                lookTarget = preyPos;
+                isRunning = false;
+            }
+            else
+            {
+                moveAxis = Vector2.zero;
+                lookTarget = preyPos;
+                isRunning = false;
+            }
         }
     }
 
@@ -306,10 +353,29 @@ public class Tiger : MonoBehaviour
         float modifiedRunSpeed = baseRunSpeed * (1f + currentRunMultiplier);
         m_Mover.SetMoveSpeeds(baseWalkSpeed, modifiedRunSpeed);
 
-        moveAxis = new Vector2(0, 1);
-        lookTarget = preyPos;
-        isRunning = true;
+        // Use pathfinding to chase prey
+        pathUpdateTimer += Time.deltaTime;
+        if (pathUpdateTimer >= pathUpdateRate || !pathFollower.hasPath)
+        {
+            pathUpdateTimer = 0f;
+            pathFollower.RequestPath(transform.position, preyPos);
+        }
 
+        if (pathFollower.hasPath && pathFollower.MoveTowardsWaypoint(0.5f))
+        {
+            Vector3 waypoint = pathFollower.GetCurrentWaypoint();
+            Vector3 direction = (waypoint - transform.position).normalized;
+            moveAxis = new Vector2(direction.x, direction.z).normalized;
+            lookTarget = waypoint;
+            isRunning = true;
+        }
+        else
+        {
+            // Fallback to direct movement if no path
+            moveAxis = new Vector2(0, 1);
+            lookTarget = preyPos;
+            isRunning = true;
+        }
     }
 
     private void HandleAttacking()
@@ -334,7 +400,8 @@ public class Tiger : MonoBehaviour
         Prey prey = targetPrey.GetComponent<Prey>();
         if (prey != null)
         {
-            hunger -= prey.nutritionValue;
+            // Tigers get less nutrition from prey (70% of original value)
+            hunger -= prey.nutritionValue * 0.7f;
         }
         hunger = Mathf.Clamp01(hunger);
         Destroy(targetPrey.gameObject);
@@ -349,6 +416,7 @@ public class Tiger : MonoBehaviour
         currentState = State.Wandering;
         targetPrey = null;
         targetMate = null;
+        pathFollower.ClearPath();
         ChooseNewWanderDirection();
     }
 
@@ -389,7 +457,17 @@ public class Tiger : MonoBehaviour
 
     private Transform FindClosestPrey()
     {
-        Collider[] hits = Physics.OverlapSphere(transform.position, detectionRadius);
+        // Calculate detection radius based on hunger
+        // Hungrier tigers search farther
+        float currentDetectionRadius = baseDetectionRadius;
+        if (hunger > matingHungerThreshold)
+        {
+            // Scale from base to max based on hunger level
+            float hungerFactor = (hunger - matingHungerThreshold) / (1f - matingHungerThreshold);
+            currentDetectionRadius = baseDetectionRadius * Mathf.Lerp(1f, hungerDetectionMultiplier, hungerFactor);
+        }
+
+        Collider[] hits = Physics.OverlapSphere(transform.position, currentDetectionRadius);
         Transform closest = null;
         float closestDist = float.MaxValue;
 
@@ -409,13 +487,23 @@ public class Tiger : MonoBehaviour
         return closest;
     }
 
+    private float GetCurrentDetectionRadius()
+    {
+        if (hunger > matingHungerThreshold)
+        {
+            float hungerFactor = (hunger - matingHungerThreshold) / (1f - matingHungerThreshold);
+            return baseDetectionRadius * Mathf.Lerp(1f, hungerDetectionMultiplier, hungerFactor);
+        }
+        return baseDetectionRadius;
+    }
+
     private void HandleSeekingMate()
     {
-        Debug.Log($"[{name}] HandleSeekingMate - Target: {(targetMate != null ? targetMate.name : "null")}");
+        // Debug.Log($"[{name}] HandleSeekingMate - Target: {(targetMate != null ? targetMate.name : "null")}");
 
         if (!IsMateValid(targetMate))
         {
-            Debug.Log($"[{name}] Mate no longer valid, returning to wandering");
+            // Debug.Log($"[{name}] Mate no longer valid, returning to wandering");
             StartWandering();
             return;
         }
@@ -423,7 +511,7 @@ public class Tiger : MonoBehaviour
         // Check if mate is interested in someone else
         if (IsMateInterestedInSomeoneElse(targetMate))
         {
-            Debug.Log($"[{name}] Mate interested in someone else, returning to wandering");
+            // Debug.Log($"[{name}] Mate interested in someone else, returning to wandering");
             StartWandering();
             return;
         }
@@ -432,7 +520,7 @@ public class Tiger : MonoBehaviour
         seekingMateTimer -= Time.deltaTime;
         if (seekingMateTimer <= 0f)
         {
-            Debug.LogWarning($"[{name}] SEEKING MATE TIMED OUT! Closest distance achieved: {closestMateDistance:F2}, Needed: {matingDistance}. Consider increasing matingDistance in Inspector!");
+            // Debug.LogWarning($"[{name}] SEEKING MATE TIMED OUT! Closest distance achieved: {closestMateDistance:F2}, Needed: {matingDistance}. Consider increasing matingDistance in Inspector!");
             StartWandering();
             return;
         }
@@ -444,7 +532,7 @@ public class Tiger : MonoBehaviour
         if (distanceToMate < closestMateDistance)
         {
             closestMateDistance = distanceToMate;
-            Debug.Log($"[{name}] NEW CLOSEST DISTANCE TO MATE: {closestMateDistance:F2} units");
+            // Debug.Log($"[{name}] NEW CLOSEST DISTANCE TO MATE: {closestMateDistance:F2} units");
         }
 
         // For tigers: female seeks, male accepts when approached
@@ -454,11 +542,11 @@ public class Tiger : MonoBehaviour
         bool mateIsAvailable = mateCanMate && mateNotMating;
         bool closeEnough = distanceToMate <= matingDistance;
 
-        Debug.Log($"[{name}] Distance: {distanceToMate:F2}/{matingDistance} (close enough: {closeEnough}), Closest ever: {closestMateDistance:F2}, Mate.canMate: {mateCanMate}, Mate.state: {targetMate.currentState} (not mating: {mateNotMating}), Available: {mateIsAvailable}, Timer: {seekingMateTimer:F1}s");
+        // Debug.Log($"[{name}] Distance: {distanceToMate:F2}/{matingDistance} (close enough: {closeEnough}), Closest ever: {closestMateDistance:F2}, Mate.canMate: {mateCanMate}, Mate.state: {targetMate.currentState} (not mating: {mateNotMating}), Available: {mateIsAvailable}, Timer: {seekingMateTimer:F1}s");
 
         if (closeEnough && mateIsAvailable)
         {
-            Debug.Log($"[{name}] Close enough to mate! Initiating mating with {targetMate.name}");
+            // Debug.Log($"[{name}] Close enough to mate! Initiating mating with {targetMate.name}");
 
             // Both tigers need to enter Mating state
             // Female (this) enters mating
@@ -467,20 +555,39 @@ public class Tiger : MonoBehaviour
             // Male (targetMate) also enters mating - call StartMating on them too
             if (targetMate.currentState != State.Mating)
             {
-                Debug.Log($"[{name}] Also calling StartMating for {targetMate.name}");
+                // Debug.Log($"[{name}] Also calling StartMating for {targetMate.name}");
                 targetMate.StartMating(this);
             }
         }
         else if (distanceToMate > matingDistance * 1.2f) // Move toward mate if far enough
         {
-            Debug.Log($"[{name}] MOVING toward mate. MoveAxis: (0,1), LookTarget: {matePosition}");
-            moveAxis = new Vector2(0, 1);
-            lookTarget = matePosition;
-            isRunning = false;
+            // Use pathfinding to move toward mate
+            pathUpdateTimer += Time.deltaTime;
+            if (pathUpdateTimer >= pathUpdateRate || !pathFollower.hasPath)
+            {
+                pathUpdateTimer = 0f;
+                pathFollower.RequestPath(transform.position, matePosition);
+            }
+
+            if (pathFollower.hasPath && pathFollower.MoveTowardsWaypoint(0.5f))
+            {
+                Vector3 waypoint = pathFollower.GetCurrentWaypoint();
+                Vector3 direction = (waypoint - transform.position).normalized;
+                moveAxis = new Vector2(direction.x, direction.z).normalized;
+                lookTarget = waypoint;
+                isRunning = false;
+            }
+            else
+            {
+                // Fallback to direct movement
+                moveAxis = new Vector2(0, 1);
+                lookTarget = matePosition;
+                isRunning = false;
+            }
         }
         else // Close but not quite at mating distance - stop and wait
         {
-            Debug.Log($"[{name}] WAITING for mate (within buffer zone)");
+            // Debug.Log($"[{name}] WAITING for mate (within buffer zone)");
             moveAxis = Vector2.zero;
             lookTarget = matePosition;
             isRunning = false;
@@ -489,11 +596,11 @@ public class Tiger : MonoBehaviour
 
     private void HandleMating()
     {
-        Debug.Log($"[{name}] HandleMating - Timer: {matingTimer:F2}/{matingDuration}");
+        // Debug.Log($"[{name}] HandleMating - Timer: {matingTimer:F2}/{matingDuration}");
 
         if (targetMate == null)
         {
-            Debug.Log($"[{name}] Mate is null during mating, returning to wandering");
+            // Debug.Log($"[{name}] Mate is null during mating, returning to wandering");
             StartWandering();
             return;
         }
@@ -505,17 +612,17 @@ public class Tiger : MonoBehaviour
         matingTimer -= Time.deltaTime;
         if (matingTimer <= 0f)
         {
-            Debug.Log($"[{name}] Mating complete! My ID: {GetInstanceID()}, Partner ID: {targetMate.GetInstanceID()}");
+            // Debug.Log($"[{name}] Mating complete! My ID: {GetInstanceID()}, Partner ID: {targetMate.GetInstanceID()}");
 
             // Only one tiger spawns offspring to avoid duplicates
             if (GetInstanceID() < targetMate.GetInstanceID())
             {
-                Debug.Log($"[{name}] I will spawn the offspring");
+                // Debug.Log($"[{name}] I will spawn the offspring");
                 SpawnOffspring();
             }
             else
             {
-                Debug.Log($"[{name}] Partner will spawn the offspring");
+                // Debug.Log($"[{name}] Partner will spawn the offspring");
             }
 
             targetMate = null;
@@ -525,7 +632,7 @@ public class Tiger : MonoBehaviour
 
     private void StartSeekingMate(Tiger mate)
     {
-        Debug.Log($"[{name}] STARTING TO SEEK MATE: {mate.name}, Distance: {Vector3.Distance(transform.position, mate.transform.position):F2}");
+        // Debug.Log($"[{name}] STARTING TO SEEK MATE: {mate.name}, Distance: {Vector3.Distance(transform.position, mate.transform.position):F2}");
         currentState = State.SeekingMate;
         targetMate = mate;
         seekingMateTimer = 20f; // Increased from 10 to give more time
@@ -534,7 +641,7 @@ public class Tiger : MonoBehaviour
 
     public void StartMating(Tiger mate)
     {
-        Debug.Log($"[{name}] STARTING MATING WITH: {mate.name}");
+        // Debug.Log($"[{name}] STARTING MATING WITH: {mate.name}");
         currentState = State.Mating;
         targetMate = mate;
         matingTimer = matingDuration;
@@ -553,7 +660,7 @@ public class Tiger : MonoBehaviour
     private Tiger FindNearestMate()
     {
         Collider[] colliders = Physics.OverlapSphere(transform.position, mateDetectionRadius);
-        Debug.Log($"[{name}] FindNearestMate: Found {colliders.Length} colliders in range");
+        // Debug.Log($"[{name}] FindNearestMate: Found {colliders.Length} colliders in range");
 
         Tiger nearestMate = null;
         float nearestDistance = float.MaxValue;
@@ -567,12 +674,12 @@ public class Tiger : MonoBehaviour
             if (otherTiger != null && otherTiger != this)
             {
                 tigersFound++;
-                Debug.Log($"[{name}] Found tiger: {otherTiger.name}, Gender: {otherTiger.gender}, CanMate: {otherTiger.canMate}");
+                // Debug.Log($"[{name}] Found tiger: {otherTiger.name}, Gender: {otherTiger.gender}, CanMate: {otherTiger.canMate}");
 
                 if (!otherTiger.canMate)
                 {
                     unavailableCount++;
-                    Debug.Log($"[{name}] Tiger {otherTiger.name} is not available to mate");
+                    // Debug.Log($"[{name}] Tiger {otherTiger.name} is not available to mate");
                     continue;
                 }
 
@@ -582,12 +689,12 @@ public class Tiger : MonoBehaviour
                 if (thisIsFemale == otherIsFemale)
                 {
                     sameGenderCount++;
-                    Debug.Log($"[{name}] Tiger {otherTiger.name} is same gender (this: {gender}, other: {otherTiger.gender})");
+                    // Debug.Log($"[{name}] Tiger {otherTiger.name} is same gender (this: {gender}, other: {otherTiger.gender})");
                     continue;
                 }
 
                 float distance = Vector3.Distance(transform.position, col.transform.position);
-                Debug.Log($"[{name}] Tiger {otherTiger.name} is opposite gender and available! Distance: {distance:F2}");
+                // Debug.Log($"[{name}] Tiger {otherTiger.name} is opposite gender and available! Distance: {distance:F2}");
                 if (distance < nearestDistance)
                 {
                     nearestDistance = distance;
@@ -596,7 +703,7 @@ public class Tiger : MonoBehaviour
             }
         }
 
-        Debug.Log($"[{name}] Mate search summary - Total tigers: {tigersFound}, Same gender: {sameGenderCount}, Unavailable: {unavailableCount}, Result: {(nearestMate != null ? nearestMate.name : "None")}");
+        // Debug.Log($"[{name}] Mate search summary - Total tigers: {tigersFound}, Same gender: {sameGenderCount}, Unavailable: {unavailableCount}, Result: {(nearestMate != null ? nearestMate.name : "None")}");
         return nearestMate;
     }
 
@@ -627,31 +734,31 @@ public class Tiger : MonoBehaviour
 
     private void SpawnOffspring()
     {
-        Debug.Log($"[{name}] SpawnOffspring() called!");
+        // Debug.Log($"[{name}] SpawnOffspring() called!");
 
         if (tigerPrefab == null)
         {
-            Debug.LogError($"[{name}] CANNOT SPAWN OFFSPRING - tigerPrefab is NULL! Please assign a tiger prefab in the Inspector.");
+            // Debug.LogError($"[{name}] CANNOT SPAWN OFFSPRING - tigerPrefab is NULL! Please assign a tiger prefab in the Inspector.");
             return;
         }
 
         // Spawn between the two parents
         Vector3 spawnPosition = (transform.position + targetMate.transform.position) / 2f;
-        Debug.Log($"[{name}] Spawning baby at position: {spawnPosition}");
+        // Debug.Log($"[{name}] Spawning baby at position: {spawnPosition}");
 
         GameObject offspring = Instantiate(tigerPrefab, spawnPosition, Quaternion.identity);
-        Debug.Log($"[{name}] Baby instantiated: {offspring.name}");
+        // Debug.Log($"[{name}] Baby instantiated: {offspring.name}");
 
         // Assign random gender to offspring
         Tiger offspringTiger = offspring.GetComponent<Tiger>();
         if (offspringTiger != null)
         {
             offspringTiger.gender = Random.value > 0.5f ? true : false;
-            Debug.Log($"[{name}] Baby gender set to: {(offspringTiger.gender ? "Male" : "Female")} ({offspringTiger.gender})");
+            // Debug.Log($"[{name}] Baby gender set to: {(offspringTiger.gender ? "Male" : "Female")} ({offspringTiger.gender})");
         }
         else
         {
-            Debug.LogWarning($"[{name}] Baby doesn't have Tiger component!");
+            // Debug.LogWarning($"[{name}] Baby doesn't have Tiger component!");
         }
 
         // Set baby as not adult
@@ -659,22 +766,24 @@ public class Tiger : MonoBehaviour
         if (babyGrowing)
         {
             babyGrowing.isAdult = false;
-            Debug.Log($"[{name}] Baby set to not adult");
+            // Debug.Log($"[{name}] Baby set to not adult");
         }
         else
         {
-            Debug.LogWarning($"[{name}] Baby doesn't have AnimalGrowing component!");
+            // Debug.LogWarning($"[{name}] Baby doesn't have AnimalGrowing component!");
         }
 
-        Debug.Log($"[{name}] SUCCESS! {gameObject.name} and {targetMate.gameObject.name} produced offspring at {spawnPosition}!");
+        // Debug.Log($"[{name}] SUCCESS! {gameObject.name} and {targetMate.gameObject.name} produced offspring at {spawnPosition}!");
     }
 
     private void OnDrawGizmosSelected()
     {
         Vector3 pos = transform.position;
 
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(pos, detectionRadius);
+        // Draw current detection radius based on hunger
+        float currentRadius = Application.isPlaying ? GetCurrentDetectionRadius() : baseDetectionRadius;
+        Gizmos.color = hunger > desperateHungerThreshold ? Color.red : Color.yellow;
+        Gizmos.DrawWireSphere(pos, currentRadius);
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(pos, attackRange);
