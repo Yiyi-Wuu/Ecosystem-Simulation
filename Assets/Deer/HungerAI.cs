@@ -18,7 +18,6 @@ public class HungerAI : MonoBehaviour
 
     private GameObject targetFood = null;
 
-    // NEW: movement settings (replaces NavMeshAgent)
     public float moveSpeed = 4f;           // same as walk speed
     public float turnSpeed = 4f;           // smooth turning
 
@@ -26,18 +25,14 @@ public class HungerAI : MonoBehaviour
     {
         if (!health) return;
 
-        // ---------------------------------------
-        // 1. FLEEING OVERRIDES EVERYTHING
-        // ---------------------------------------
+
         if (deerNPC != null && deerNPC.isFleeing)
         {
             targetFood = null;
             return;
         }
 
-        // ---------------------------------------
-        // 2. If NOT hungry → normal behavior
-        // ---------------------------------------
+
         if (health.currentHealth > hungerThreshold)
         {
             if (herdMember != null)
@@ -47,29 +42,20 @@ public class HungerAI : MonoBehaviour
             return;
         }
 
-        // ---------------------------------------
-        // 3. Hungry → disable herding
-        // ---------------------------------------
+
         if (herdMember != null)
             herdMember.disableHerding = true;
 
-        // ---------------------------------------
-        // 4. Acquire target food
-        // ---------------------------------------
+    
         if (targetFood == null)
             targetFood = FindClosestFood();
 
         if (targetFood == null)
             return;
 
-        // ---------------------------------------
-        // 5. Move toward food  (NO NAVMESH)
-        // ---------------------------------------
-        MoveTowardFood(targetFood);   // CHANGED
+   
+        MoveTowardFood(targetFood);   
 
-        // ---------------------------------------
-        // 6. When close → eat food
-        // ---------------------------------------
         float dist = Vector3.Distance(transform.position, targetFood.transform.position);
         if (dist < eatDistance)
         {
@@ -77,9 +63,6 @@ public class HungerAI : MonoBehaviour
         }
     }
 
-    // -------------------------------------------------------
-    // FINDS ANY FOOD OBJECT IN THE WORLD WITH TAG "Food"
-    // -------------------------------------------------------
     GameObject FindClosestFood()
     {
         GameObject[] foods = GameObject.FindGameObjectsWithTag(foodTag);
@@ -103,9 +86,7 @@ public class HungerAI : MonoBehaviour
         return closest;
     }
 
-    // -------------------------------------------------------
-    // MOVE TOWARD FOOD (REPLACES NavMeshAgent.SetDestination)
-    // -------------------------------------------------------
+
     void MoveTowardFood(GameObject food)
     {
         Vector3 targetPos = food.transform.position;
@@ -130,14 +111,12 @@ public class HungerAI : MonoBehaviour
         transform.position += transform.forward * moveSpeed * Time.deltaTime;
     }
 
-    // -------------------------------------------------------
-    // EAT FUNCTION
-    // -------------------------------------------------------
+
     void EatFood(GameObject food)
     {
         health.AddHealth(healthGainOnEat);
 
-        // No longer hungry?
+        // No longer hungry
         if (health.currentHealth > hungerThreshold)
         {
             if (herdMember != null)

@@ -30,7 +30,7 @@ public class AnimalMating : MonoBehaviour
             return;
         matingTimer += Time.deltaTime;
 
-        // Babies and males do NOT initiate mating
+        // Babies and males don't initiate mating
         if (!growing.isAdult) return;
         if (gender.gender == Gender.Male) return;
 
@@ -42,14 +42,13 @@ public class AnimalMating : MonoBehaviour
     {
 
 
-        // Not ready? Cooldown active.
+
         if (matingTimer < matingCooldown)
         {
-            //Debug.Log($"{name}: ? Cooldown active ({matingTimer:F2}/{matingCooldown})");
             return;
         }
 
-        // Already mating? Ignore until finished.
+        // Already mating then ignore until finished.
         if (isMating) return;
 
         AnimalMating[] all = FindObjectsOfType<AnimalMating>();
@@ -61,15 +60,14 @@ public class AnimalMating : MonoBehaviour
             // Check species
             if (!other.CompareTag(tag)) continue;
 
-            // Other must be adult
             if (!other.growing.isAdult) continue;
 
-            // Other must be opposite gender
+ 
             if (other.gender.gender == this.gender.gender) continue;
 
             // Distance
             float dist = Vector3.Distance(transform.position, other.transform.position);
-            // Debug.Log($"{name} sees {other.name} at distance {dist:F2}");
+    
             // If either deer is fleeing skip mating
             var otherDeer = other.GetComponent<DeerNPC>();
             if (otherDeer != null && otherDeer.isFleeing)
@@ -80,7 +78,7 @@ public class AnimalMating : MonoBehaviour
 
             if (dist <= matingRange)
             {
-                // Debug.Log($"?? {name} FOUND MATE: {other.name}");
+
                 StartCoroutine(MateRoutine(other));
                 return;
             }
@@ -98,11 +96,11 @@ public class AnimalMating : MonoBehaviour
         if (deerA) deerA.enabled = false;
         if (deerB) deerB.enabled = false;
 
-        // Debug.Log($"?? {name} mating with {partner.name} ...");
+   
 
-        yield return new WaitForSeconds(1f); // small pause for realism
+        yield return new WaitForSeconds(1f); 
 
-        // Mom is THIS deer (because only females call MateRoutine)
+  
         Vector3 spawnPos = transform.position + new Vector3(1f, 0, 1f);
         GameObject baby = Instantiate(babyPrefab, spawnPos, Quaternion.identity);
         var babyGender = baby.GetComponent<AnimalGender>();
@@ -120,7 +118,7 @@ public class AnimalMating : MonoBehaviour
             grow.isAdult = false;
         }
 
-        // Debug.Log($"?? BABY SPAWNED at {spawnPos}");
+
 
         if (deerA) deerA.enabled = true;
         if (deerB) deerB.enabled = true;

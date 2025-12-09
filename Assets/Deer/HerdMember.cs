@@ -4,9 +4,7 @@ using System.Collections.Generic;
 [RequireComponent(typeof(Transform))]
 public class HerdMember : MonoBehaviour
 {
-    // ---------------------------------------------------
-    // Herd Identity
-    // ---------------------------------------------------
+
     [Header("Herd Identity")]
     public int herdID = -1;
     public string speciesTag;
@@ -15,34 +13,24 @@ public class HerdMember : MonoBehaviour
     [HideInInspector]
     public HerdManager myManager;
 
-    // ---------------------------------------------------
-    // Perception For Herding
-    // ---------------------------------------------------
     [Header("Herd Perception")]
     public float neighborRadius = 20f;
     public float separationDistance = 12f;
     public bool disableHerding = false;
 
-    // ---------------------------------------------------
-    // Behavior Weights
-    // ---------------------------------------------------
     [Header("Herd Behavior Weights")]
     [Range(0f, 3f)] public float alignmentWeight = 0.3f;
     [Range(0f, 3f)] public float cohesionWeight = 0.3f;
     [Range(0f, 3f)] public float separationWeight = 2.0f;
 
-    // Smooth blending (helps avoid jitter)
+    // Smooth blending
     [Range(0f, 1f)] public float keepForwardWeight = 0.4f;
     [Range(0f, 1f)] public float herdFollowWeight = 0.6f;
 
-    // ---------------------------------------------------
-    // Debug
-    // ---------------------------------------------------
+
     [HideInInspector]
     public List<HerdMember> nearbyMembers = new List<HerdMember>();
 
-
-    // -------------------------- Start -----------------------------
     void Start()
     {
         speciesTag = gameObject.tag;
@@ -69,7 +57,6 @@ public class HerdMember : MonoBehaviour
             myManager.Unregister(this);
     }
 
-    // ---------------------- Main Herd Function ----------------------
 
     public Vector3 GetHerdDirection()
     {
@@ -88,7 +75,7 @@ public class HerdMember : MonoBehaviour
 
         foreach (var other in herd)
         {
-            if (other == null) continue; // FIX for destroyed deer
+            if (other == null) continue; 
             if (other == this) continue;
 
             float dist = Vector3.Distance(pos, other.transform.position);
@@ -115,9 +102,7 @@ public class HerdMember : MonoBehaviour
 
         Vector3 raw = cohere + align + separate;
 
-        // ------------------------------------------------------------
-        // TERRITORIAL AVOIDANCE — prevent herds merging
-        // ------------------------------------------------------------
+
         raw += GetTerritorialAvoidance();
 
         raw.y = 0f;
@@ -134,8 +119,6 @@ public class HerdMember : MonoBehaviour
         return (fwd * keepForwardWeight + raw * herdFollowWeight).normalized;
     }
 
-
-    // ------------------------- Territory Avoidance -------------------------
 
     private Vector3 GetTerritorialAvoidance()
     {
@@ -156,7 +139,7 @@ public class HerdMember : MonoBehaviour
         return avoid * 1.8f;
     }
 
-    // ------------------------- Neighbor Tracking -------------------------
+
 
     public void UpdateNearby(List<HerdMember> herd)
     {
@@ -177,7 +160,7 @@ public class HerdMember : MonoBehaviour
         }
     }
 
-    // ------------------------- Debug Gizmos -------------------------
+    //gizmos for debugging
 
     void OnDrawGizmos()
     {

@@ -7,8 +7,8 @@ public class DeerNPC : MonoBehaviour
     [Header("Movement Settings")]
     public float wanderRadius = 10f;
     public float walkSpeed = 2f;
-    public float runSpeed = 16f;  // Increased from 10f - flee much faster
-    public float turnSpeed = 6f;  // Increased from 4f - turn faster when fleeing
+    public float runSpeed = 16f;  
+    public float turnSpeed = 6f;  
     public float idleTimeMin = 3f;
     public float idleTimeMax = 6f;
 
@@ -18,8 +18,8 @@ public class DeerNPC : MonoBehaviour
 
     public Transform predator;
     public float detectRadius = 100f;
-    public float fleeRadius = 100f;  // Increased from 80f - start fleeing earlier
-    public float calmDelay = 5f;  // Increased from 4f - stay cautious longer
+    public float fleeRadius = 100f;  
+    public float calmDelay = 5f; 
 
     [Header("Herd Influence")]
     public float herdSteerWeight = 0.45f;
@@ -72,7 +72,7 @@ public class DeerNPC : MonoBehaviour
     {
         if (controller.isGrounded)
         {
-            verticalVelocity.y = -1f; // small downward force to stay grounded
+            verticalVelocity.y = -1f; 
         }
         else
         {
@@ -99,7 +99,7 @@ public class DeerNPC : MonoBehaviour
 
         EvaluatePredatorProximity();
 
-        // If fleeing → flee logic only
+        // If fleeing then flee logic only
         if (fleeing)
         {
             statsDisplay.SetState("Fleeing");
@@ -130,7 +130,7 @@ public class DeerNPC : MonoBehaviour
 
         var hunger = GetComponent<HungerAI>();
 
-        // If REALLY hungry → run
+        // If super hungry then run
         if (hunger && hunger.health.currentHealth < hunger.hungerThreshold * 0.5f)
             speed = runSpeed;
 
@@ -140,9 +140,7 @@ public class DeerNPC : MonoBehaviour
     }
 
 
-    // -----------------------------
-    // Predator Lookup
-    // -----------------------------
+    
     void TryFindPredator()
     {
         GameObject t = GameObject.FindGameObjectWithTag(predatorTag);
@@ -150,9 +148,6 @@ public class DeerNPC : MonoBehaviour
             predator = t.transform;
     }
 
-    // -----------------------------
-    // Predator Detection
-    // -----------------------------
     void EvaluatePredatorProximity()
     {
         if (predator == null) return;
@@ -173,9 +168,7 @@ public class DeerNPC : MonoBehaviour
         }
     }
 
-    // -----------------------------
-    // Flee Start
-    // -----------------------------
+
     void StartFleeing()
     {
         if (fleeing) return;
@@ -190,9 +183,7 @@ public class DeerNPC : MonoBehaviour
             anim.SetBool("IsRunning", true);
     }
 
-    // -----------------------------
-    // Flee Movement (NO NavMesh)
-    // -----------------------------
+
     void RunAway()
     {
         calmTimer += Time.deltaTime;
@@ -208,7 +199,7 @@ public class DeerNPC : MonoBehaviour
 
         float dist = Vector3.Distance(transform.position, predator.position);
 
-        // Sprint faster when predator is very close (panic mode)
+        // Sprint faster when predator is very close 
         float currentRunSpeed = runSpeed;
         if (dist < fleeRadius * 0.5f)
         {
@@ -217,13 +208,13 @@ public class DeerNPC : MonoBehaviour
 
         // Move
         Vector3 motion = away * currentRunSpeed * Time.deltaTime;
-        motion += verticalVelocity * Time.deltaTime;   // <-- gravity keeps them grounded
+        motion += verticalVelocity * Time.deltaTime;   //gravity keeps them grounded
         controller.Move(motion);
 
         // Turn faster when fleeing
         RotateTowardsFast(away);
 
-        // calm down condition - require more distance
+        // calm down condition require more distance
         if (dist > detectRadius * 1.5f && calmTimer > calmDelay)
         {
             StopFleeing();
@@ -241,9 +232,7 @@ public class DeerNPC : MonoBehaviour
             anim.SetBool("IsRunning", false);
     }
 
-    // -----------------------------
-    // Wandering + Herd Influence
-    // -----------------------------
+ 
     void WanderWithHerdSupport()
     {
         idleTimer += Time.deltaTime;
@@ -266,14 +255,14 @@ public class DeerNPC : MonoBehaviour
         // Blend wandering and herd direction
         Vector3 moveDir = Vector3.Lerp(wanderDirection, herdDir, herdSteerWeight);
 
-        // If alone, use wandering only
+        // If alone then use wandering only
         if (herdDir.sqrMagnitude < 0.001f)
             moveDir = wanderDirection;
 
         moveDir.y = 0;
         moveDir.Normalize();
 
-        // Obstacle avoidance BEFORE smoothing and movement
+        // Obstacle avoidance before smoothing and movement
         Vector3 eye = transform.position + Vector3.up * 0.5f;
         if (Physics.Raycast(eye, moveDir, 1f))
         {
@@ -295,8 +284,8 @@ public class DeerNPC : MonoBehaviour
 
     void PickNewWanderDirection()
     {
-        // Slowly rotate the wander direction instead of snapping
-        float angleChange = Random.Range(-45f, 45f);  // small change
+        // Slowly rotate the wander direction 
+        float angleChange = Random.Range(-45f, 45f);  
         float currentAngle = Mathf.Atan2(wanderDirection.x, wanderDirection.z) * Mathf.Rad2Deg;
 
         float newAngle = currentAngle + angleChange;
@@ -306,21 +295,19 @@ public class DeerNPC : MonoBehaviour
     }
 
 
-    // -----------------------------
-    // Rotation Helper
-    // -----------------------------
+
     void RotateTowards(Vector3 direction)
     {
-        direction.y = 0f; // ignore vertical direction
+        direction.y = 0f; 
 
         if (direction.sqrMagnitude < 0.0001f)
-            return; // no direction to rotate to
+            return; 
 
         Quaternion targetRot = Quaternion.LookRotation(direction);
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation,
             targetRot,
-            turnSpeed * 100f * Time.deltaTime   // MUCH more reactive
+            turnSpeed * 100f * Time.deltaTime   
         );
     }
 
@@ -329,16 +316,15 @@ public class DeerNPC : MonoBehaviour
         direction.y = 0f; // ignore vertical direction
 
         if (direction.sqrMagnitude < 0.0001f)
-            return; // no direction to rotate to
+            return; 
 
         Quaternion targetRot = Quaternion.LookRotation(direction);
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation,
             targetRot,
-            turnSpeed * 180f * Time.deltaTime   // Even faster turning when fleeing
+            turnSpeed * 180f * Time.deltaTime   
         );
     }
 
-    // -----------------------------
     public bool IsFleeing() => fleeing;
 }

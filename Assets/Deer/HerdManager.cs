@@ -13,7 +13,6 @@ public class HerdManager : MonoBehaviour
     [Header("Natural herd clustering distance (Option 2)")]
     public float autoClusterDistance = 20f;
 
-    // herdID → members
     public Dictionary<int, List<HerdMember>> herds =
         new Dictionary<int, List<HerdMember>>();
 
@@ -30,7 +29,7 @@ public class HerdManager : MonoBehaviour
 
     public void Register(HerdMember member)
     {
-        // Only herd animals with this manager's species tag
+
         if (member.speciesTag != speciesTag)
             return;
 
@@ -58,9 +57,7 @@ public class HerdManager : MonoBehaviour
     }
 
 
-    // ----------------------------------------------------------
-    // OPTION 2 — NATURAL CLUSTER-BASED HERD FORMATION
-    // ----------------------------------------------------------
+
     void AutoAssignHerds()
     {
         herds.Clear();
@@ -129,12 +126,12 @@ public class HerdManager : MonoBehaviour
         {
             List<HerdMember> group = kv.Value;
 
-            // Clean null/destroyed entries
+            // Clean null and destroyed entries
             group.RemoveAll(m => m == null);
 
             foreach (var m in group)
             {
-                if (m == null) continue;  // extra safety
+                if (m == null) continue;  
                 m.UpdateNearby(group);
             }
         }

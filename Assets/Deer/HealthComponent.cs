@@ -11,7 +11,7 @@ public class HealthComponent : MonoBehaviour
     public float hungryThreshold = 40f;   // below this = hungry
     public bool isHungry = false;
 
-    public System.Action OnHungry;        // fired once when hunger begins
+    public System.Action OnHungry;        // fired once when the hunger begins
 
     private StatsDisplay statsDisplay;
 
@@ -34,7 +34,7 @@ public class HealthComponent : MonoBehaviour
         if (!isHungry && currentHealth <= hungryThreshold)
         {
             isHungry = true;
-            OnHungry?.Invoke();   // other scripts can react if needed
+            OnHungry?.Invoke();   
         }
 
         if (currentHealth <= 0f)
