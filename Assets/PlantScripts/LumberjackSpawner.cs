@@ -40,7 +40,7 @@ public class LumberjackSpawner: MonoBehaviour
             Vector3 pos = new Vector3(x, y, z);
             float val = Random.value;
             GameObject obj = Instantiate(lumberjackPrefab, pos, Quaternion.identity, transform);
-            lumberjacks.Add(new SingleLumberjack{ obj = obj, state=LumberStates.IDLE, currTime = 0f });
+            lumberjacks.Add(new SingleLumberjack{ obj = obj, state=LumberStates.WALK, currTime = 0f });
             Lumberjack lumberjack = obj.GetComponent<Lumberjack>(); 
             float height = 1.7f;
             float width = 1.3f;
